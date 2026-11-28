@@ -615,11 +615,10 @@
       </style>
     `,
     
-    footer: `
+footer: `
       <footer class="admin-footer">
-        <p>© ${new Date().getFullYear()} সহজ সিরিয়াল - সর্বস্বত্ব সংরক্ষিত</p>
+        <p class="footer-copy">© ${new Date().toLocaleDateString('bn-BD', { year: 'numeric', timeZone: 'Asia/Dhaka' })} ডাঃ মোঃ ওয়াহিদুজ্জামান মাসুম • সর্বস্বত্ব সংরক্ষিত</p>
       </footer>
-      
       <style>
         .admin-footer {
           background: linear-gradient(135deg, #0f172a, #1e293b);
@@ -628,6 +627,11 @@
           padding: 16px;
           font-size: 13px;
           border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .admin-footer .footer-copy {
+          margin: 0;
+          font-size: 12px;
+          color: #cbd5e1;
         }
       </style>
     `
