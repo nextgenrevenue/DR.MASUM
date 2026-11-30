@@ -282,7 +282,7 @@
           </a>
         </div>
       </div>
-      <p class="text-center text-[11px] text-slate-400 mt-4">© ২০২৫ ডাঃ মোঃ ওয়াহিদুজ্জামান মাসুম • সর্বস্বত্ব সংরক্ষিত</p> 
+      <p class="text-center text-[11px] text-slate-400 mt-4">© ২০২৬ ডাঃ মোঃ ওয়াহিদুজ্জামান মাসুম • সর্বস্বত্ব সংরক্ষিত</p> 
     </footer>
   </div>
 
@@ -577,12 +577,27 @@ async function checkNoticeBeforeAppointment() {
 
 // ==================== PUBLIC LIVE QUEUE ====================
 let publicQueueUnsubscribe = null;
-let latestQueueItems = []; // টাইমার দিয়ে রি-রেন্ডার করার জন্য ডেটা স্টোর
+let queueNoticeUnsubscribe = null;
+let latestQueueItems = [];
+let customQueueEmptyText = 'রোগী দেখা শুরু হয়নি'; // ডিফল্ট লেখা
 
 function initPublicLiveQueue() {
   if (!db) return;
-  if (publicQueueUnsubscribe) publicQueueUnsubscribe();
 
+  // ১. ডায়নামিক কিউ মেসেজ রিয়েল-টাইমে লিসেন করা
+  if (queueNoticeUnsubscribe) queueNoticeUnsubscribe();
+  queueNoticeUnsubscribe = db.collection('settings').doc('queueNotice')
+    .onSnapshot((doc) => {
+      if (doc.exists && doc.data().emptyText && doc.data().emptyText.trim() !== '') {
+        customQueueEmptyText = doc.data().emptyText.trim();
+      } else {
+        customQueueEmptyText = 'রোগী দেখা শুরু হয়নি';
+      }
+      renderPublicQueue(latestQueueItems);
+    }, (err) => console.error('Queue notice error:', err));
+
+  // ২. লাইভ কিউ লিস্ট লিসেন করা
+  if (publicQueueUnsubscribe) publicQueueUnsubscribe();
   publicQueueUnsubscribe = db.collection('liveQueue')
     .orderBy('serial', 'asc')
     .onSnapshot((snapshot) => {
@@ -594,7 +609,7 @@ function initPublicLiveQueue() {
           name: d.name || 'নাম নেই',
           status: d.status || 'waiting',
           tokenNumber: d.tokenNumber || '',
-          runningAt: d.runningAt || null // 👈 সময় ট্র্যাক করার জন্য
+          runningAt: d.runningAt || null
         });
       });
       
@@ -608,25 +623,16 @@ function renderPublicQueue(items) {
   const countEl = document.getElementById('queueCount');
   if (!tbody) return;
 
-  // 👇 ম্যানুয়াল টোকেন (সিরিয়াল ছাড়া) ফিল্টার
   items = items.filter(item => item.serial > 0);
 
   const now = new Date();
-  const THIRTY_MINUTES = 30 * 60 * 1000; // ৩০ মিনিট (মিলি সেকেন্ডে)
+  const THIRTY_MINUTES = 30 * 60 * 1000;
 
-  // 👇 ৩০ মিনিট পার হয়ে গেছে কিনা চেক করা
   const activeItems = items.filter(item => {
     if (item.status === 'running' && item.runningAt) {
-      let runningTime;
-      if (item.runningAt.toDate) {
-        runningTime = item.runningAt.toDate().getTime();
-      } else {
-        runningTime = new Date(item.runningAt).getTime();
-      }
-      
-      // যদি ৩০ মিনিটের বেশি হয়ে যায়, তবে রানিং হিসেবে ধরবে না
+      let runningTime = item.runningAt.toDate ? item.runningAt.toDate().getTime() : new Date(item.runningAt).getTime();
       if (now.getTime() - runningTime > THIRTY_MINUTES) {
-        return false; 
+        return false;
       }
     }
     return true;
@@ -634,26 +640,21 @@ function renderPublicQueue(items) {
 
   if (activeItems.length === 0) {
     tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 text-xs italic">
-      <i class="fa-solid fa-hourglass-half mr-1"></i> রোগী দেখা শুরু হয়নি 
+      <i class="fa-solid fa-hourglass-half mr-1"></i> ${escapeHtml(customQueueEmptyText)}
     </td></tr>`;
     if (countEl) countEl.textContent = '০ জন';
     return;
   }
 
-  // রানিং আগে, বাকি অপেক্ষামান
   const running = activeItems.filter(i => i.status === 'running');
   const waiting = activeItems.filter(i => i.status !== 'running');
   const sorted = [...running, ...waiting];
 
   tbody.innerHTML = sorted.map(item => {
     const isRunning = item.status === 'running';
-    
-    let tokenHtml = '';
-    if (isRunning && item.tokenNumber) {
-      tokenHtml = `<span class="queue-token">${item.tokenNumber}</span>`;
-    } else {
-      tokenHtml = `<span class="queue-token-empty">—</span>`;
-    }
+    let tokenHtml = (isRunning && item.tokenNumber)
+      ? `<span class="queue-token">${item.tokenNumber}</span>`
+      : `<span class="queue-token-empty">—</span>`;
 
     return `
       <tr class="${isRunning ? 'live-queue-row-running' : 'live-queue-row-waiting'}">

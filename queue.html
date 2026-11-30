@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>লাইভ কিউ নোটিস কন্ট্রোল</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --gray: #6b7280;
+      --light-gray: #f3f4f6;
+      --white: #ffffff;
+      --dark: #1f2937;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      background-color: #f5f7fa;
+      min-height: 100vh;
+    }
+    
+    #header-container, #sidebar-container, #footer-container { position: relative; z-index: 1000; }
+    
+    .page-content-wrapper {
+      display: flex;
+      margin-top: 60px;
+      min-height: calc(100vh - 60px);
+      width: 100%;
+    }
+
+    #sidebar-container {
+      flex-shrink: 0;
+      width: 260px;
+      position: fixed;
+      top: 60px;
+      left: 0;
+      height: calc(100vh - 60px);
+      z-index: 999;
+    }
+
+    .main-content-area {
+      flex: 1;
+      margin-left: 260px;
+      padding: 30px;
+      background-color: #f9fafb;
+      min-height: 100%;
+      box-sizing: border-box;
+      transition: margin-left 0.3s ease;
+      min-width: 0;
+    }
+    
+    .notice-card {
+      background-color: var(--white);
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .notice-card h2 {
+      color: var(--dark);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--light-gray);
+      padding-bottom: 10px;
+      font-size: 22px;
+    }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .form-group input[type="text"], .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 15px;
+      background-color: var(--white);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-chip {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-chip:hover {
+      background: var(--primary);
+      color: var(--white);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    
+    .submit-btn {
+      background-color: var(--success);
+      color: var(--white);
+      padding: 12px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .reset-btn {
+      background-color: var(--gray);
+      color: var(--white);
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    
+    .current-notice {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 25px;
+      border-left: 4px solid #0d9488;
+    }
+    
+    .queue-preview-box {
+      background: var(--white);
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-top: 10px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      font-style: italic;
+    }
+    
+    .alert { padding: 12px 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+    .alert-success { background-color: #dcfce7; color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-error { background-color: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    
+    @media (max-width: 768px) {
+      .main-content-area { margin-left: 0 !important; padding: 20px 15px; }
+      .form-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body data-auto-load-components>
+  
+  <div id="header-container"></div>
+  
+  <div class="page-content-wrapper">
+    <div id="sidebar-container"></div>
+    
+    <main class="main-content-area">
+      <div id="alertContainer"></div>   
+      
+      <div class="notice-card">
+        <h2>⏳ লাইভ কিউ (Live Queue) স্ট্যাটাস মেসেজ</h2>
+        <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px;">
+          লাইভ কিউতে কোনো রানিং বা অপেক্ষামান রোগী না থাকলে ওয়েবসাইটে যে লেখাটি দেখাবে তা এখান থেকে পরিবর্তন করুন।
+        </p>
+
+        <form id="queueNoticeForm">
+          <div class="form-group" style="background: #f0fdfa; padding: 18px; border-radius: 8px; border: 1px solid #ccfbf1;">
+            <label for="queueEmptyText" style="color: #0f766e; font-size: 15px;">✍️ লাইভ কিউ মেসেজ লিখুন:</label>
+            <input type="text" id="queueEmptyText" placeholder="যেমন: রোগী দেখা শুরু হয়নি" required />
+
+            <div style="margin-top: 12px;">
+              <span style="font-size: 12px; color: var(--gray); display: block; margin-bottom: 6px;">⚡ কুইক সিলেক্ট (ক্লিক করলে বক্সে বসে যাবে):</span>
+              <div class="preset-chips">
+                <button type="button" class="preset-chip" data-text="রোগী দেখা শুরু হয়নি">রোগী দেখা শুরু হয়নি</button>
+                <button type="button" class="preset-chip" data-text="নামাজের বিরতি">নামাজের বিরতি</button>
+                <button type="button" class="preset-chip" data-text="খাবারের বিরতি">খাবারের বিরতি</button>
+                <button type="button" class="preset-chip" data-text="আজকের রোগী দেখা শেষ">আজকের রোগী দেখা শেষ</button>
+                <button type="button" class="preset-chip" data-text="কিছুক্ষণের মধ্যে রোগী দেখা শুরু হবে">কিছুক্ষণের মধ্যে রোগী দেখা শুরু হবে</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="submit-btn" id="submitQueueBtn">💾 মেসেজ আপডেট করুন</button>
+            <button type="button" class="reset-btn" id="defaultQueueBtn">🔄 ডিফল্ট ("রোগী দেখা শুরু হয়নি")</button>
+          </div>
+        </form>
+      </div>
+      
+      <div class="current-notice">
+        <h3>📋 ওয়েবসাইটে যেমন দেখাবে (লাইভ প্রিভিউ)</h3>
+        <div class="queue-preview-box" id="queuePreviewDisplay">
+          <i class="fa-solid fa-hourglass-half mr-1"></i> <span id="previewTextSpan">রোগী দেখা শুরু হয়নি</span>
+        </div>
+      </div>
+    </main> 
+  </div> 
+  <div id="footer-container"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script src="components-inline.js"></script>
+
+  <script>
+(function() {
+  'use strict';
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyCUGkcHFSYVmA0KUSRHhY-ZFFAS6jpJe4M",
+    authDomain: "doctor-appointment-syste-23828.firebaseapp.com",
+    projectId: "doctor-appointment-syste-23828",
+    storageBucket: "doctor-appointment-syste-23828.appspot.com",
+    messagingSenderId: "79600391014",
+    appId: "1:79600391014:web:9688db8bb62f431ae16ea7"
+  };
+  
+  let db;
+  const DEFAULT_TEXT = 'রোগী দেখা শুরু হয়নি';
+  
+  function initializeFirebase() {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      return true;
+    } catch (error) {
+      showAlert('Firebase সংযোগ ব্যর্থ!', 'error');
+      return false;
+    }
+  }
+  
+  function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alertContainer');
+    if (!alertContainer) return;
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = message;
+    alertContainer.appendChild(alert);
+    setTimeout(() => { alert.remove(); }, 4000);
+  }
+
+  function updatePreview() {
+    const val = document.getElementById('queueEmptyText').value.trim();
+    document.getElementById('previewTextSpan').textContent = val || DEFAULT_TEXT;
+  }
+
+  async function loadQueueNotice() {
+    if (!db) return;
+    try {
+      const doc = await db.collection('settings').doc('queueNotice').get();
+      if (doc.exists && doc.data().emptyText) {
+        document.getElementById('queueEmptyText').value = doc.data().emptyText;
+      } else {
+        document.getElementById('queueEmptyText').value = DEFAULT_TEXT;
+      }
+      updatePreview();
+    } catch (error) {
+      console.error("Error loading queue notice:", error);
+      showAlert('ডেটা লোড করতে সমস্যা হয়েছে!', 'error');
+    }
+  }
+
+  async function saveQueueNotice(e) {
+    e.preventDefault();
+    if (!db) return;
+    
+    const textToSave = document.getElementById('queueEmptyText').value.trim() || DEFAULT_TEXT;
+    const submitBtn = document.getElementById('submitQueueBtn');
+    
+    try {
+      submitBtn.disabled = true;
+      await db.collection('settings').doc('queueNotice').set({
+        emptyText: textToSave,
+        updatedAt: new Date()
+      }, { merge: true });
+
+      showAlert('✅ লাইভ কিউ মেসেজ সফলভাবে আপডেট হয়েছে!');
+      updatePreview();
+    } catch (error) {
+      console.error(error);
+      showAlert('সংরক্ষণ করতে ব্যর্থ হয়েছে!', 'error');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  function checkAuthentication() {
+    if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+      return false;
+    }
+    return true;
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuthentication()) return;
+    if (initializeFirebase()) {
+      setTimeout(function() {
+        const inputEl = document.getElementById('queueEmptyText');
+        inputEl.addEventListener('input', updatePreview);
+
+        document.querySelectorAll('.preset-chip').forEach(btn => {
+          btn.addEventListener('click', function() {
+            inputEl.value = this.getAttribute('data-text');
+            updatePreview();
+          });
+        });
+
+        document.getElementById('defaultQueueBtn').addEventListener('click', function() {
+          inputEl.value = DEFAULT_TEXT;
+          updatePreview();
+        });
+
+        document.getElementById('queueNoticeForm').addEventListener('submit', saveQueueNotice);
+
+        loadQueueNotice();
+      }, 400);
+    }
+  });
+})();
+  </script>
+</body>
+</html>

@@ -10,23 +10,37 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/grid.js"></script>
-  <style>
+  <script src="grid.js"></script>
+<style>
+    html,
     body {
       font-family: 'Noto Sans Bengali', sans-serif;
       background: #f1f5f9;
       margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: inherit;
     }
 
     .admin-layout {
       display: flex;
-      min-height: calc(100vh - 64px);
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
       padding-top: 64px;
     }
 
     @media (max-width: 768px) {
       .admin-layout {
-        min-height: calc(100vh - 56px);
         padding-top: 56px;
       }
     }
@@ -34,19 +48,43 @@
     .admin-main {
       flex: 1;
       min-width: 0;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
+      min-height: calc(100vh - 64px);
+    }
+
+    @media (max-width: 768px) {
+      .admin-main {
+        min-height: calc(100vh - 56px);
+      }
     }
 
     .admin-content {
-      flex: 1;
-      padding: 16px 24px 24px;
+      flex: 1 0 auto;
+      padding: 16px 24px 20px;
+      width: 100%;
+      max-width: 100%;
     }
 
     @media (max-width: 768px) {
       .admin-content {
         padding: 16px;
       }
+    }
+
+    #footer-container {
+      width: 100%;
+      max-width: 100%;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    #footer-container > *,
+    #footer-container .admin-footer {
+      width: 100% !important;
+      max-width: 100% !important;
+      border-radius: 0 !important;
     }
 
     #adminAssignGrid {
@@ -166,7 +204,6 @@
 
   <script src="components-inline.js"></script>
   <script>
-    // ==================== অথেন্টিকেশন ====================
     function checkAuthentication() {
       const isLoggedIn = sessionStorage.getItem('adminLoggedIn');
       const loginTime = sessionStorage.getItem('loginTime');
@@ -175,7 +212,7 @@
         window.location.href = '/login';
         return false;
       }
-      const currentTime = new Date().getTime();
+      const currentTime = Date.now();
       if (currentTime - parseInt(loginTime, 10) > 2 * 60 * 60 * 1000) {
         sessionStorage.clear();
         alert('সেশন শেষ! আবার লগইন করুন।');
@@ -219,7 +256,28 @@
     let adminGridSystem = null;
     let currentReqId = null;
     let currentReqData = null;
+    let activeProcessingDocId = null;
+    let isConfirmCompleted = false;
     const pendingRequestsMap = new Map();
+
+    const CURRENT_PAGE_KEY = 'appointment-pending';
+    const PAGE_BUTTON_LABELS = {
+      'appointment-pending': {
+        locked: 'প্রসেসিং',
+        unlocked: 'কনফার্ম'
+      },
+      'quick-serial': {
+        locked: 'প্রসেস হচ্ছে...',
+        unlocked: 'কনফার্ম করুন'
+      }
+    };
+
+    function getPageButtonLabels(pageKey = CURRENT_PAGE_KEY) {
+      return PAGE_BUTTON_LABELS[pageKey] || {
+        locked: 'প্রসেসিং',
+        unlocked: 'কনফার্ম'
+      };
+    }
 
     db.collection('settings').doc('serialRanges').onSnapshot((doc) => {
       if (doc.exists) {
@@ -267,6 +325,60 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatRequestTimeWithSeconds(createdAt) {
+      if (!createdAt) return '--:--:--';
+      const dateObj = typeof createdAt.toDate === 'function'
+        ? createdAt.toDate()
+        : new Date(createdAt.seconds ? createdAt.seconds * 1000 : createdAt);
+      if (isNaN(dateObj.getTime())) return '--:--:--';
+
+      return dateObj.toLocaleTimeString('bn-BD', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+    }
+
+    function toBanglaDigits(num) {
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(num).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    }
+
+    function setCardConfirmButtonState(docId, state) {
+      const btn = document.getElementById(`confirm-btn-${docId}`);
+      if (!btn) return;
+      const labels = getPageButtonLabels();
+
+      if (state === 'processing') {
+        btn.textContent = labels.locked;
+        btn.disabled = true;
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'bg-teal-600', 'hover:bg-teal-700');
+        btn.classList.add('bg-blue-600', 'hover:bg-blue-700', 'hidden');
+      } else if (state === 'green') {
+        btn.textContent = labels.unlocked;
+        btn.disabled = false;
+        btn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'bg-teal-600', 'hover:bg-teal-700', 'hidden');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      }
+    }
+
+    async function releaseProcessingLock(docId) {
+      if (!docId) return;
+      setCardConfirmButtonState(docId, 'green');
+      try {
+        const docSnap = await db.collection('pendingRequests').doc(docId).get();
+        if (docSnap.exists) {
+          await db.collection('pendingRequests').doc(docId).update({
+            isProcessing: false,
+            processingStartedAt: firebase.firestore.FieldValue.delete()
+          });
+        }
+      } catch (err) {
+        console.error('লক রিলিজ করতে সমস্যা হয়েছে:', err);
+      }
+    }
+
     db.collection('pendingRequests')
       .where('status', '==', 'pending')
       .onSnapshot((snap) => {
@@ -287,7 +399,9 @@
         });
         docs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
 
-        container.innerHTML = docs.map((item) => {
+        const labels = getPageButtonLabels();
+
+        container.innerHTML = docs.map((item, index) => {
           const typeBadge = item.patientType === 'new'
             ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">নতুন রোগী</span>`
             : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">পুরানো রোগী</span>`;
@@ -296,30 +410,50 @@
             ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">৩ মাস ওভার → অটো নতুন</span>`
             : '';
 
+          const isLocked = Boolean(item.isProcessing);
+          const confirmBtnClass = isLocked
+            ? 'hidden px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition cursor-not-allowed'
+            : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition';
+          const confirmBtnText = isLocked ? labels.locked : labels.unlocked;
+
+          const requestTimeStr = formatRequestTimeWithSeconds(item.createdAt);
+          const pendingSerialNumber = toBanglaDigits(index + 1);
+
           return `
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="space-y-1 text-sm">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-base text-slate-900">${escapeHtml(item.name)}</span>
-                  ${typeBadge}
-                  ${autoNote}
+            <div id="req-card-${escapeHtml(item.id)}" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-stretch justify-between gap-3">
+              <div class="flex flex-col justify-between gap-3 flex-1 min-w-0">
+                <div class="space-y-1 text-sm">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-base text-slate-900">${escapeHtml(item.name)}</span>
+                    ${typeBadge}
+                    ${autoNote}
+                    ${isLocked ? `<span id="proc-badge-${escapeHtml(item.id)}" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">${escapeHtml(labels.locked)}</span>` : ''}
+                  </div>
+                  <div class="text-slate-600 text-xs">
+                    <strong>বয়স:</strong> ${escapeHtml(item.ageDisplay || item.age || '-')}  | 
+                    <strong>ফোন:</strong> ${escapeHtml(item.phone)}
+                    ${item.lastVisitDate ? ` |  <strong>সর্বশেষ ভিজিট:</strong> ${escapeHtml(item.lastVisitDate)}` : ''}
+                  </div>
                 </div>
-                <div class="text-slate-600 text-xs">
-                  <strong>বয়স:</strong> ${escapeHtml(item.ageDisplay || item.age || '-')} &nbsp;|&nbsp;
-                  <strong>ফোন:</strong> ${escapeHtml(item.phone)}
-                  ${item.lastVisitDate ? `&nbsp;|&nbsp; <strong>সর্বশেষ ভিজিট:</strong> ${escapeHtml(item.lastVisitDate)}` : ''}
+
+                <div class="flex items-center gap-2">
+                  <button type="button" id="confirm-btn-${escapeHtml(item.id)}" ${isLocked ? 'disabled' : ''} onclick="openAssignModalById('${escapeHtml(item.id)}')"
+                    class="${confirmBtnClass}">
+                    ${confirmBtnText}
+                  </button>
+                  <button type="button" id="reject-btn-${escapeHtml(item.id)}" ${isLocked ? 'disabled' : ''} onclick="rejectRequest('${escapeHtml(item.id)}')"
+                    class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs transition ${isLocked ? 'opacity-50 pointer-events-none' : ''}">
+                    বাতিল
+                  </button>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="openAssignModalById('${escapeHtml(item.id)}')"
-                  class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition">
-                  কনফার্ম
-                </button>
-                <button type="button" onclick="rejectRequest('${escapeHtml(item.id)}')"
-                  class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs transition">
-                  বাতিল
-                </button>
+              <div class="w-24 sm:w-28 shrink-0 border-l border-slate-200 pl-3 flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] font-semibold text-slate-500">সময়</span>
+                <span class="text-xs font-bold text-slate-800 mt-0.5 tabular-nums">${escapeHtml(requestTimeStr)}</span>
+                <span class="mt-2 inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-100 text-amber-900 font-bold text-sm">
+                  ${pendingSerialNumber}
+                </span>
               </div>
             </div>
           `;
@@ -398,13 +532,31 @@
       }
     });
 
-    function openAssignModalById(docId) {
+    async function openAssignModalById(docId) {
       const item = pendingRequestsMap.get(docId);
       if (!item) {
         alert('রিকোয়েস্টের তথ্য খুঁজে পাওয়া যায়নি।');
         return;
       }
-      openAssignModal(docId, item);
+      if (item.isProcessing) {
+        alert('এই রিকোয়েস্টটি ইতিমধ্যে অন্য অ্যাডমিন প্রসেস করছেন।');
+        return;
+      }
+
+      isConfirmCompleted = false;
+      activeProcessingDocId = docId;
+      setCardConfirmButtonState(docId, 'processing');
+
+      try {
+        await db.collection('pendingRequests').doc(docId).update({
+          isProcessing: true,
+          processingStartedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (err) {
+        console.error(err);
+      }
+
+      await openAssignModal(docId, item);
     }
 
     async function openAssignModal(docId, data) {
@@ -412,8 +564,8 @@
       currentReqData = data;
 
       document.getElementById('selectedPatientSummary').innerHTML = `
-        <div><strong>নাম:</strong> ${escapeHtml(data.name)} &nbsp;|&nbsp; <strong>বয়স:</strong> ${escapeHtml(data.ageDisplay || data.age || '-')}</div>
-        <div><strong>ফোন:</strong> ${escapeHtml(data.phone)} &nbsp;|&nbsp; <strong>সর্বশেষ ভিজিট:</strong> ${escapeHtml(data.lastVisitDate || 'প্রযোজ্য নয়')}</div>
+        <div><strong>নাম:</strong> ${escapeHtml(data.name)}  |  <strong>বয়স:</strong> ${escapeHtml(data.ageDisplay || data.age || '-')}</div>
+        <div><strong>ফোন:</strong> ${escapeHtml(data.phone)}  |  <strong>সর্বশেষ ভিজিট:</strong> ${escapeHtml(data.lastVisitDate || 'প্রযোজ্য নয়')}</div>
         ${data.autoConvertedFromOld ? '<div class="text-amber-700 font-semibold text-xs mt-1">⚠️ ৩ মাস অতিক্রান্ত হওয়ায় স্বয়ংক্রিয়ভাবে নতুন রোগী নির্বাচিত হয়েছে।</div>' : ''}
       `;
 
@@ -429,15 +581,25 @@
       await initAdminGrid();
     }
 
-    function closeAssignModal() {
+    async function closeAssignModal() {
       const modal = document.getElementById('assignModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+
+      const docIdToRelease = activeProcessingDocId;
+      const shouldRestoreGreen = Boolean(docIdToRelease && !isConfirmCompleted);
+
       currentReqId = null;
       currentReqData = null;
+      activeProcessingDocId = null;
+
+      if (shouldRestoreGreen) {
+        await releaseProcessingLock(docIdToRelease);
+      }
+      isConfirmCompleted = false;
     }
 
-async function rejectRequest(docId) {
+    async function rejectRequest(docId) {
       const reqItem = pendingRequestsMap.get(docId);
       const patientName = reqItem?.name ? ` (${escapeHtml(reqItem.name)})` : '';
 
@@ -489,10 +651,9 @@ async function rejectRequest(docId) {
       }
     }
 
-   async function confirmAndAcceptRequest() {
+    async function confirmAndAcceptRequest() {
       if (!currentReqId || !currentReqData) return;
 
-      // মাঝপথে currentReqData null হয়ে গেলে যেন সমস্যা না হয় তাই লোকাল কপি রাখা হলো
       const reqId = currentReqId;
       const reqData = { ...currentReqData };
 
@@ -564,7 +725,8 @@ async function rejectRequest(docId) {
           fetch(automasUrl, { method: 'POST', mode: 'no-cors' }).catch(() => {});
         } catch (_) {}
 
-        closeAssignModal();
+        isConfirmCompleted = true;
+        await closeAssignModal();
 
         if (typeof Swal !== 'undefined') {
           Swal.fire({

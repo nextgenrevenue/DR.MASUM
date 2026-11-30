@@ -653,7 +653,17 @@ footer: `
       { id: 'pending-requests', icon: 'fa-inbox', label: 'সিরিয়াল রিকোয়েস্ট', page: 'appointment-pending' },
       { id: 'tokenmanagement', icon: 'fa-ticket-alt', label: 'টোকেন ম্যানেজমেন্ট', page: 'tokenmanagement' },
       { id: 'admin-chat', icon: 'fa-comment-dots', label: 'লাইভ চ্যাট', page: 'admin-chat' },
-      { id: 'notice', icon: 'fa-bullhorn', label: 'নোটিশ', page: 'notice' },
+      {
+        id: 'settings',
+        icon: 'fa-cog',
+        label: 'সেটিংস',
+        isDropdown: true,
+        subItems: [
+          { icon: 'fa-sliders-h', label: 'মারকিউ স্লাইডার', page: 'marquee' },
+          { icon: 'fa-stream', label: 'লাইভ কিউ', page: 'queue' },
+          { icon: 'fa-bullhorn', label: 'নোটিস', page: 'notice' }
+        ]
+      },
       { id: 'profile', icon: 'fa-user-edit', label: 'প্রোফাইল', page: 'profile', isDropdown: true },
     ],
     owner: [
@@ -667,7 +677,17 @@ footer: `
       { id: 'management', icon: 'fa-tasks', label: 'সিরিয়াল ম্যানেজমেন্ট', page: 'management' },
       { id: 'admincontrol', icon: 'fa-user-shield', label: 'অ্যাডমিন কন্ট্রোল', page: 'admincontrol' },
       { id: 'admin-chat', icon: 'fa-comment-dots', label: 'লাইভ চ্যাট', page: 'admin-chat' },
-      { id: 'notice', icon: 'fa-bullhorn', label: 'নোটিশ', page: 'notice' },
+      {
+        id: 'settings',
+        icon: 'fa-cog',
+        label: 'সেটিংস',
+        isDropdown: true,
+        subItems: [
+          { icon: 'fa-sliders-h', label: 'মারকিউ স্লাইডার', page: 'marquee' }, 
+          { icon: 'fa-stream', label: 'লাইভ কিউ', page: 'queue' },
+          { icon: 'fa-bullhorn', label: 'নোটিস', page: 'notice' }
+        ]
+      },
       { id: 'reports', icon: 'fa-chart-line', label: 'রিপোর্ট', page: 'reports' },
       { id: 'profile', icon: 'fa-user-edit', label: 'প্রোফাইল', page: 'profile', isDropdown: true },
     ]
@@ -740,7 +760,7 @@ footer: `
     },
     
     // ===== SIDEBAR =====
-    initSidebar() {
+initSidebar() {
       const currentPage = this.getCurrentPage();
       const links = document.querySelectorAll('.sidebar-link');
       
@@ -761,6 +781,23 @@ footer: `
             ComponentLoader.toggleSidebar(false);
           }
         });
+      });
+
+      const dropdownItems = document.querySelectorAll('.dropdown-item');
+      dropdownItems.forEach(item => {
+        item.classList.remove('active');
+        const page = item.getAttribute('data-page');
+        if (page === currentPage) {
+          item.classList.add('active');
+          
+          const parentDropdown = item.closest('.nav-dropdown');
+          if (parentDropdown) {
+            const toggle = parentDropdown.querySelector('.dropdown-toggle');
+            const menu = parentDropdown.querySelector('.dropdown-menu');
+            if (toggle) toggle.classList.add('active', 'open');
+            if (menu) menu.classList.add('open');
+          }
+        }
       });
     },
     
@@ -872,22 +909,29 @@ async loadNameFromFirebase(phone) {
       const menus = MENU_CONFIG[role] || MENU_CONFIG.user;
       let html = '';
       
-      menus.forEach(item => {
+menus.forEach(item => {
         if (item.isDropdown) {
-          // প্রোফাইল ড্রপডাউন
+          const subItems = item.subItems || [
+            { icon: 'fa-id-card', label: 'প্রোফাইল আপডেট', page: 'profile' },
+            { icon: 'fa-key', label: 'পাসওয়ার্ড পরিবর্তন', page: 'change-password' }
+          ];
+
+          const subHtml = subItems.map(sub => `
+            <li>
+              <a href="#" data-page="${sub.page}" class="dropdown-item">
+                <i class="fas ${sub.icon}"></i> ${sub.label}
+              </a>
+            </li>
+          `).join('');
+
           html += `
             <li class="nav-dropdown">
-              <a href="#" class="dropdown-toggle" id="profileDropdownToggle">
+              <a href="#" class="dropdown-toggle" data-dropdown="${item.id}">
                 <i class="fas ${item.icon}"></i> ${item.label}
                 <i class="fas fa-chevron-down"></i>
               </a>
-              <ul class="dropdown-menu" id="profileDropdownMenu">
-                <li><a href="#" data-page="profile" class="dropdown-item">
-                  <i class="fas fa-id-card"></i> প্রোফাইল আপডেট
-                </a></li>
-                <li><a href="#" data-page="change-password" class="dropdown-item">
-                  <i class="fas fa-key"></i> পাসওয়ার্ড পরিবর্তন
-                </a></li>
+              <ul class="dropdown-menu">
+                ${subHtml}
               </ul>
             </li>
           `;
@@ -910,38 +954,40 @@ async loadNameFromFirebase(phone) {
     },
     
     // ===== ড্রপডাউন =====
-    initDropdown() {
-      const toggle = document.getElementById('profileDropdownToggle');
-      const menu = document.getElementById('profileDropdownMenu');
-      
-      if (toggle && menu) {
-        // পুরোনো ইভেন্ট রিমুভ
+initDropdown() {
+      const dropdowns = document.querySelectorAll('.nav-dropdown');
+
+      dropdowns.forEach(dropdown => {
+        const toggle = dropdown.querySelector('.dropdown-toggle');
+        const menu = dropdown.querySelector('.dropdown-menu');
+        if (!toggle || !menu) return;
+
         const newToggle = toggle.cloneNode(true);
         toggle.parentNode.replaceChild(newToggle, toggle);
-        
+
         newToggle.addEventListener('click', function(e) {
           e.preventDefault();
           e.stopPropagation();
           this.classList.toggle('open');
-          const m = document.getElementById('profileDropdownMenu');
-          if (m) m.classList.toggle('open');
+          menu.classList.toggle('open');
         });
-        
+
         const items = menu.querySelectorAll('.dropdown-item');
         items.forEach(item => {
           item.addEventListener('click', function(e) {
             e.preventDefault();
-            const page = item.getAttribute('data-page'); 
+            const page = item.getAttribute('data-page');
+            if (window.innerWidth <= 768) {
+              ComponentLoader.toggleSidebar(false);
+            }
             if (page) {
               window.location.href = `${page}`;
             }
-            const t = document.getElementById('profileDropdownToggle');
-            const m = document.getElementById('profileDropdownMenu');
-            if (t) t.classList.remove('open');
-            if (m) m.classList.remove('open');
+            newToggle.classList.remove('open');
+            menu.classList.remove('open');
           });
         });
-      }
+      });
     },
     
     // ===== লগআউট =====
@@ -1124,7 +1170,7 @@ async loadNameFromFirebase(phone) {
      const currentPageName = path.split("/").pop();
      
      const pages = ['dashboard', 'userdashboard', 'my-serials', 'book-serial', 'request-token' , 'appointment-pending', 'profile', 'change-password',
-                    'tokenmanagement', 'notice', 'allserial', 'management','admin-chat', 'admincontrol', 'reports'];
+                    'tokenmanagement', 'settings', 'allserial', 'management','admin-chat', 'admincontrol', 'reports','notice', 'marquee', 'queue'];
      
      if (pages.includes(currentPageName)) {
        return currentPageName;

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>মারকিউ নোটিস কন্ট্রোল</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    /* ==================== GLOBAL STYLES ==================== */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --gray: #6b7280;
+      --light-gray: #f3f4f6;
+      --white: #ffffff;
+      --dark: #1f2937;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      background-color: #f5f7fa;
+      min-height: 100vh;
+    }
+    
+    #header-container, #sidebar-container, #footer-container {
+      position: relative;
+      z-index: 1000;
+    }
+    
+    .page-content-wrapper {
+      display: flex;
+      margin-top: 60px;
+      min-height: calc(100vh - 60px);
+      width: 100%;
+    }
+
+    #sidebar-container {
+      flex-shrink: 0;
+      width: 260px;
+      position: fixed;
+      top: 60px;
+      left: 0;
+      height: calc(100vh - 60px);
+      z-index: 999;
+    }
+
+    .main-content-area {
+      flex: 1;
+      margin-left: 260px;
+      padding: 30px;
+      background-color: #f9fafb;
+      min-height: 100%;
+      box-sizing: border-box;
+      transition: margin-left 0.3s ease;
+      min-width: 0;
+    }
+    
+    .notice-card {
+      background-color: var(--white);
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .notice-card h2 {
+      color: var(--dark);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--light-gray);
+      padding-bottom: 10px;
+      font-size: 22px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      resize: vertical;
+      min-height: 90px;
+      font-size: 14px;
+    }
+    
+    .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 15px;
+      background-color: var(--white);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    
+    .submit-btn {
+      background-color: var(--success);
+      color: var(--white);
+      padding: 12px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .clear-btn {
+      background-color: var(--danger);
+      color: var(--white);
+      padding: 12px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .current-notice {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 30px;
+      border-left: 4px solid var(--danger);
+    }
+    
+    .notice-content {
+      background: var(--white);
+      padding: 15px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      margin-top: 10px;
+    }
+    
+    .alert { padding: 12px 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+    .alert-success { background-color: #dcfce7; color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-error { background-color: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+
+    .live-marquee-preview {
+      background: #ff6f91;
+      color: #fff;
+      padding: 10px;
+      font-weight: bold;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+    
+    @media (max-width: 768px) {
+      .main-content-area { margin-left: 0 !important; padding: 20px 15px; }
+      .form-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body data-auto-load-components>
+  
+  <div id="header-container"></div>
+  
+  <div class="page-content-wrapper">
+    <div id="sidebar-container"></div>
+    
+    <main class="main-content-area">
+      <div id="alertContainer"></div>   
+      
+      <div class="notice-card">
+        <h2>🎡 ওয়েবসাইট মারকিউ (Marquee) স্লাইডার প্যানেল</h2>
+        <form id="marqueeForm">
+          
+          <div class="form-group" style="background: #fff3f5; padding: 18px; border-radius: 8px; border: 1px solid #ffe1e6;">
+            <label for="floatingNoticeActive" style="color: var(--danger); font-size: 16px;">স্লাইডার স্ট্যাটাস কন্ট্রোল:</label>
+            <select id="floatingNoticeActive" style="margin-bottom: 18px;">
+              <option value="true">🟢 স্লাইডার অন (ওয়েবসাইটে লেখাটি ডানে-বামে ঘুরবে)</option>
+              <option value="false">🔴 স্লাইডার অফ (ওয়েবসাইট থেকে মারকিউ সম্পূর্ণ হাইড থাকবে)</option>
+            </select>
+
+            <label for="marqueeCustomText" style="color: var(--dark); font-size: 15px;">✍️ মারকিউ টেক্সট লিখুন:</label>
+            <textarea id="marqueeCustomText" placeholder="ওয়েবসাইটের মারকিউ স্লাইডারে যে লেখাটি দেখাতে চান তা এখানে লিখুন..."></textarea>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="submit-btn" id="submitMarqueeBtn">💾 মারকিউ সংরক্ষণ করুন</button>
+            <button type="button" class="clear-btn" id="clearMarqueeBtn">🗑️ টেক্সট মুছে ফেলুন</button>
+          </div>
+        </form>
+      </div>
+      
+      <div class="current-notice">
+        <h3>📋 লাইভ মারকিউ প্রিভিউ</h3>
+        <div class="notice-content" id="currentMarqueeDisplay">
+          <p style="color:var(--gray); font-size:14px;">লোড হচ্ছে...</p>
+        </div>
+      </div>
+    </main> 
+  </div> 
+  <div id="footer-container"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script src="components-inline.js"></script>
+
+  <script>
+(function() {
+  'use strict';
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyCUGkcHFSYVmA0KUSRHhY-ZFFAS6jpJe4M",
+    authDomain: "doctor-appointment-syste-23828.firebaseapp.com",
+    projectId: "doctor-appointment-syste-23828",
+    storageBucket: "doctor-appointment-syste-23828.appspot.com",
+    messagingSenderId: "79600391014",
+    appId: "1:79600391014:web:9688db8bb62f431ae16ea7"
+  };
+  
+  let db;
+  let currentMarqueeText = '';
+  let isMarqueeActive = true;
+  
+  function initializeFirebase() {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      return true;
+    } catch (error) {
+      showAlert('Firebase সংযোগ ব্যর্থ!', 'error');
+      return false;
+    }
+  }
+  
+  function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alertContainer');
+    if (!alertContainer) return;
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = message;
+    alertContainer.appendChild(alert);
+    setTimeout(() => { alert.remove(); }, 5000);
+  }
+  
+  function checkDatabase() { return !!db; }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async function loadMarquee() {
+    if (!checkDatabase()) return;
+    try {
+      const dynamicDoc = await db.collection('settings').doc('dynamicContent').get();
+      
+      if (dynamicDoc.exists) {
+        const dData = dynamicDoc.data();
+        currentMarqueeText = dData.floatingNotice || '';
+        document.getElementById('marqueeCustomText').value = currentMarqueeText;
+        
+        isMarqueeActive = dData.floatingNoticeActive !== false;
+        document.getElementById('floatingNoticeActive').value = isMarqueeActive ? 'true' : 'false';
+      }
+      
+      updateMarqueeDisplay();
+    } catch (error) { 
+      console.error("Error loading marquee data: ", error);
+      showAlert('ডেটা লোড করতে সমস্যা হয়েছে!', 'error');
+    }
+  }
+
+  function updateMarqueeDisplayFromUI() {
+    isMarqueeActive = document.getElementById('floatingNoticeActive').value === 'true';
+    currentMarqueeText = document.getElementById('marqueeCustomText').value.trim();
+    updateMarqueeDisplay();
+  }
+  
+  function updateMarqueeDisplay() {
+    const display = document.getElementById('currentMarqueeDisplay');
+    if (!display) return;
+    
+    if (isMarqueeActive && currentMarqueeText) {
+      display.innerHTML = `<div class="live-marquee-preview"><marquee scrollamount="5">📢 মারকিউ: ${escapeHtml(currentMarqueeText)}</marquee></div>`;
+    } else {
+      display.innerHTML = '<p style="color:var(--gray); font-size:14px;">⚠️ মারকিউটি বর্তমানে বন্ধ রাখা আছে অথবা টেক্সট খালি।</p>';
+    }
+  }
+  
+  async function saveMarquee(e) {
+    e.preventDefault();
+    if (!checkDatabase()) return;
+    
+    const marqueeTextToSave = document.getElementById('marqueeCustomText').value.trim();
+    const marqueeStatusToSave = document.getElementById('floatingNoticeActive').value === 'true';
+    
+    try {
+      const submitBtn = document.getElementById('submitMarqueeBtn');
+      submitBtn.disabled = true;
+      
+      await db.collection('settings').doc('dynamicContent').set({
+        floatingNotice: marqueeTextToSave,
+        floatingNoticeActive: marqueeStatusToSave,
+        updatedAt: new Date()
+      }, { merge: true });
+
+      showAlert('✅ মারকিউ সেটিংস সফলভাবে ডেটাবেসে সংরক্ষিত হয়েছে।');
+      await loadMarquee();
+    } catch (error) { 
+      console.error(error);
+      showAlert('সংরক্ষণ করতে ব্যর্থ হয়েছে!', 'error'); 
+    } finally { 
+      document.getElementById('submitMarqueeBtn').disabled = false; 
+    }
+  }
+
+  function clearMarqueeText() {
+    if (confirm('⚠️ আপনি কি মারকিউ টেক্সট বক্সটি খালি করতে চান?')) {
+      document.getElementById('marqueeCustomText').value = '';
+      updateMarqueeDisplayFromUI();
+    }
+  }
+  
+  function checkAuthentication() {
+    if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+      return false;
+    }
+    return true;
+  }
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuthentication()) return;
+    if (initializeFirebase()) {
+      setTimeout(function() {
+        document.getElementById('floatingNoticeActive').addEventListener('change', updateMarqueeDisplayFromUI);
+        document.getElementById('marqueeCustomText').addEventListener('input', updateMarqueeDisplayFromUI);
+        document.getElementById('marqueeForm').addEventListener('submit', saveMarquee);
+        document.getElementById('clearMarqueeBtn').addEventListener('click', clearMarqueeText);
+        
+        loadMarquee();
+      }, 500);
+    }
+  });
+})();
+  </script>
+</body>
+</html>
