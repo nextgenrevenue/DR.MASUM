@@ -98,6 +98,19 @@
   font-size: 12px;
   font-style: italic;
 }
+
+.chat-popup-footer input:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.chat-popup-footer button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans selection:bg-medical-600 selection:text-white">
@@ -108,9 +121,9 @@
       <!-- Header -->
       <header class="sticky top-0 z-30 bg-gradient-to-r from-medical-700 via-medical-600 to-teal-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-          </div>
+           <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
+            <i class="fa-solid fa-stethoscope text-base text-white"></i>
+           </div>
           <div>
             <h1 class="font-english font-bold text-base sm:text-lg tracking-tight leading-tight">Appointment Booking System</h1>
             <p class="text-[11px] text-teal-100 font-medium">অনলাইন সিরিয়াল ও সেবা কেন্দ্র</p>
@@ -221,6 +234,48 @@
       </main>
     </div>
 
+    <!-- Fee Modal -->
+  <div id="feeModal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-medical-700 to-teal-600 text-white p-5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-bangladeshi-taka-sign text-lg"></i>
+          <h3 class="text-lg font-bold">ভিজিট ও সেবার ফি</h3>
+        </div>
+        <button type="button" onclick="closeFeeModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="font-semibold text-slate-700">নতুন রোগী</span>
+          <span class="font-bold text-medical-700">৳ ৮০০</span>
+        </div>
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+  <div class="flex items-center justify-between">
+    <span class="font-semibold text-slate-700">পুরানো রোগী</span>
+    <span class="font-bold text-medical-700">৳ ৬০০</span>
+  </div>
+  <small class="text-[11px] text-amber-700 font-medium leading-snug">
+    ৩ মাস / ৯০ দিন পরে নতুন রোগী হিসেবে গণ্য হবে
+  </small>
+</div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="font-semibold text-slate-700">অন্যান্য সেবা / সার্জারি</span>
+          <span class="font-bold text-slate-800">আলোচনা সাপেক্ষে</span>
+        </div>
+        <p class="text-xs text-slate-500 text-center pt-1">
+          * প্রয়োজন অনুযায়ী ফি পরিবর্তিত হতে পারে।
+        </p>
+
+        <button type="button" onclick="closeFeeModal()" class="w-full mt-2 bg-gradient-to-r from-medical-600 to-teal-600 text-white font-bold py-2.5 rounded-xl hover:opacity-95 transition">
+          বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
     <!-- ==================== LIVE QUEUE ==================== -->
 <section class="bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-100 overflow-hidden mt-5">
   <div class="bg-gradient-to-r from-medical-600 to-emerald-600 text-white px-4 py-3 flex items-center justify-between">
@@ -310,9 +365,9 @@
       <div class="chat-status-text" id="chatStatusText">সংযোগ স্থাপন করা হচ্ছে...</div>
     </div>
     <div class="chat-popup-footer">
-      <input type="text" id="chatPopupInput" placeholder="মেসেজ লিখুন..." maxlength="200">
-      <button id="chatPopupSendBtn">পাঠান</button>
-    </div>
+  <input type="text" id="chatPopupInput" placeholder="মেসেজ লিখুন..." maxlength="200" disabled>
+  <button id="chatPopupSendBtn" disabled>পাঠান</button>
+</div>
   </div>
 
   <!-- Nav Drawer -->
@@ -332,12 +387,15 @@
         <button onclick="closeDrawer()" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-medical-50 text-medical-800 font-semibold text-sm">
           <i class="fa-solid fa-house text-medical-600"></i> হোম
         </button>
-<button type="button" onclick="closeDrawer(); goToAppointmentPage()" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
-  <i class="fa-solid fa-calendar-plus text-medical-600"></i> সিরিয়াল দিন
-</button>
-<button type="button" onclick="closeDrawer(); location.href='/search'" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
-  <i class="fa-solid fa-magnifying-glass text-medical-600"></i> সিরিয়াল খুঁজুন
-</button>
+        <button type="button" onclick="closeDrawer(); openFeeModal()" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
+          <i class="fa-solid fa-bangladeshi-taka-sign text-medical-600"></i> ফি
+        </button>
+        <button type="button" onclick="closeDrawer(); goToAppointmentPage()" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
+          <i class="fa-solid fa-calendar-plus text-medical-600"></i> সিরিয়াল দিন
+        </button>
+        <button type="button" onclick="closeDrawer(); location.href='/search'" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
+          <i class="fa-solid fa-magnifying-glass text-medical-600"></i> সিরিয়াল খুঁজুন
+        </button>
         <a href="/login" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 text-slate-700 font-medium text-sm transition">
           <i class="fa-solid fa-right-to-bracket text-medical-600"></i> লগইন
         </a>
@@ -481,7 +539,17 @@ async function checkNoticeBeforeAppointment() {
   menuCloseBtn.addEventListener('click', closeDrawer);
   navDrawerBackdrop.addEventListener('click', closeDrawer);
 
-  // ===== Chat System =====
+             // ===== Chat System =====
+function setChatInputEnabled(enabled) {
+    if (chatPopupInput) {
+      chatPopupInput.disabled = !enabled;
+      if (!enabled) chatPopupInput.value = '';
+    }
+    if (chatPopupSendBtn) {
+      chatPopupSendBtn.disabled = !enabled;
+    }
+  }
+
   let chatPopupUnsubscribe = null, chatPopupInitialized = false, currentUserId = null;
   const chatFloatBtn = document.getElementById('chatFloatBtn');
   const chatPopup = document.getElementById('chatPopup');
@@ -499,6 +567,7 @@ async function checkNoticeBeforeAppointment() {
     localStorage.setItem('chatPhone', phone); currentUserId = phone;
     if (phoneInputArea) phoneInputArea.style.display = 'none';
     chatUserId.textContent = `আপনার নম্বর: ${phone}`;
+    setChatInputEnabled(true);
     initializeChatPopup();
   }
   function toggleChatPopup(e){
@@ -509,11 +578,13 @@ async function checkNoticeBeforeAppointment() {
       currentUserId = getUserId();
       if (currentUserId) {
         if (phoneInputArea) phoneInputArea.style.display = 'none';
+        setChatInputEnabled(true);
         if (!chatPopupInitialized) initializeChatPopup();
       } else {
         if (phoneInputArea) phoneInputArea.style.display = 'flex';
-        chatUserId.textContent = "অনুগ্রহ করে নম্বর দিন";
+        chatUserId.textContent = "চ্যাট শুরু করার আগে অনুগ্রহ করে নম্বর সংযুক্ত করুন";
         chatStatusText.textContent = "❌ সংযুক্ত নয়";
+        setChatInputEnabled(false);
       }
       chatBadge.style.display = 'none';
       setTimeout(()=>chatPopupBody.scrollTop = chatPopupBody.scrollHeight, 100);
@@ -524,7 +595,11 @@ async function checkNoticeBeforeAppointment() {
   async function initializeChatPopup() {
     if (!firebaseReady && !initializeFirebase()) return;
     currentUserId = getUserId();
-    if (!currentUserId) return;
+    if (!currentUserId) {
+      setChatInputEnabled(false);
+      return;
+    }
+    setChatInputEnabled(true);
     chatPopupInitialized = true;
     chatUserId.textContent = `আপনার নম্বর: ${currentUserId}`;
     chatStatusText.textContent = '✅ সংযুক্ত';
@@ -586,7 +661,7 @@ let customQueueEmptyText = 'রোগী দেখা শুরু হয়ন�
 function initPublicLiveQueue() {
   if (!db) return;
 
-  // ১. ডায়নামিক কিউ মেসেজ রিয়েল-টাইমে লিসেন করা
+  // ১. ডায়নামিক কিউ মেসেজ রিয়েল-টাইমে লিসেন করা
   if (queueNoticeUnsubscribe) queueNoticeUnsubscribe();
   queueNoticeUnsubscribe = db.collection('settings').doc('queueNotice')
     .onSnapshot((doc) => {
@@ -614,7 +689,7 @@ function initPublicLiveQueue() {
           runningAt: d.runningAt || null
         });
       });
-      
+
       latestQueueItems = items;
       renderPublicQueue(items);
     }, (err) => console.error('Public queue error:', err));
@@ -687,6 +762,22 @@ function toBengaliNum(n) {
   return String(n).replace(/\d/g, d => map[d]);
 }
 
+function openFeeModal() {
+    const modal = document.getElementById('feeModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeFeeModal() {
+    const modal = document.getElementById('feeModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
 // পেজ লোডে শুরু
 window.addEventListener('DOMContentLoaded', () => {
   if (typeof firebase !== 'undefined') {
@@ -718,7 +809,10 @@ window.addEventListener('DOMContentLoaded', () => {
       initializeFirebase();
       loadDynamicContent();
       currentUserId = getUserId();
+      setChatInputEnabled(Boolean(currentUserId));
       if (currentUserId) initializeChatPopup();
+    } else {
+      setChatInputEnabled(Boolean(getUserId()));
     }
   });
 

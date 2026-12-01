@@ -121,15 +121,25 @@
     <main class="admin-main">
       <div class="admin-content">
         <div class="max-w-4xl mx-auto">
-          <div class="bg-slate-900 text-white rounded-2xl p-5 mb-5 flex flex-wrap items-center justify-between gap-3 shadow">
-            <div>
-              <h1 class="text-xl font-bold">সিরিয়াল রিকোয়েস্ট</h1>
-              <p class="text-xs text-slate-300 mt-0.5">রোগীদের পাঠানো তথ্য যাচাই করে সিরিয়াল কনফার্ম করুন</p>
-            </div>
-            <span id="pendingCountBadge" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full">
-              মোট পেন্ডিং: ০
-            </span>
-          </div>
+<div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow">
+  <div class="flex items-center justify-between md:block gap-2">
+    <h1 class="text-lg sm:text-xl font-bold">সিরিয়াল রিকোয়েস্ট</h1>
+
+    <!-- শুধুমাত্র ফোন/ছোট স্ক্রিনে শিরোনামের ডান পাশে দেখাবে -->
+    <span id="pendingCountBadgeMobile" class="md:hidden bg-amber-500 text-slate-950 font-bold text-xs px-2.5 py-1 rounded-full shrink-0">
+      মোট পেন্ডিং: ০
+    </span>
+
+    <p class="hidden md:block text-xs text-slate-300 mt-0.5">রোগীদের পাঠানো তথ্য যাচাই করে সিরিয়াল কনফার্ম করুন</p>
+  </div>
+
+  <p class="md:hidden text-xs text-slate-300">রোগীদের পাঠানো তথ্য যাচাই করে সিরিয়াল কনফার্ম করুন</p>
+
+  <!-- শুধুমাত্র ডেস্কটপে (md এবং তার উপরে) আগের মতো ডান পাশে দেখাবে -->
+  <span id="pendingCountBadge" class="hidden md:inline-flex bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full">
+    মোট পেন্ডিং: ০
+  </span>
+</div>
 
           <div id="pendingListContainer" class="space-y-3">
             <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm shadow-sm">
@@ -379,18 +389,23 @@
       }
     }
 
-    db.collection('pendingRequests')
+db.collection('pendingRequests')
       .where('status', '==', 'pending')
       .onSnapshot((snap) => {
         const container = document.getElementById('pendingListContainer');
-        document.getElementById('pendingCountBadge').textContent = `মোট পেন্ডিং: ${snap.size}`;
+        const countLabel = `মোট পেন্ডিং: ${toBanglaDigits(snap.size)}`;
+
+        const desktopBadge = document.getElementById('pendingCountBadge');
+        const mobileBadge = document.getElementById('pendingCountBadgeMobile');
+        if (desktopBadge) desktopBadge.textContent = countLabel;
+        if (mobileBadge) mobileBadge.textContent = countLabel;
+
         pendingRequestsMap.clear();
 
         if (snap.empty) {
           container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm shadow-sm">কোনো পেন্ডিং রিকোয়েস্ট নেই।</div>';
           return;
         }
-
         const docs = [];
         snap.forEach((d) => {
           const itemData = { id: d.id, ...d.data() };
