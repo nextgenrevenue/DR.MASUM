@@ -298,15 +298,17 @@
       }
       #${MODAL_ID} .detail-label { font-weight: 600; color: #334155; }
       #${MODAL_ID} .detail-value { color: #0f172a; font-weight: 500; text-align: right; }
-      #${MODAL_ID} .serial-number {
-        background: linear-gradient(135deg, #0f766e, #0d9488);
-        color: #ffffff;
-        padding: 10px;
-        border-radius: 10px;
-        margin: 10px 0;
-        font-size: 20px;
-        font-weight: 700;
-      }
+#${MODAL_ID} .serial-number {
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  color: #ffffff;
+  padding: 10px 12px 14px 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
       #${MODAL_ID} .slip-footer { font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 6px; }
       #${MODAL_ID} .download-buttons { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
       #${MODAL_ID} .download-btn {
@@ -435,7 +437,7 @@
             <div class="detail-item"><span class="detail-label">দিন:</span><span class="detail-value" id="apptSlipDay">-</span></div>
             <div class="detail-item"><span class="detail-label">সময়:</span><span class="detail-value" id="apptSlipTime">-</span></div>
             <div class="serial-number" id="apptSlipSerial">#০</div>
-            <div class="slip-footer">তারিখ ও সময়: <span id="apptSlipDateTime">-</span></div>
+            <div class="slip-footer">তারিখ ও সময়: <span id="apptSlipDateTime">-</span> | এই স্লিপটি সংরক্ষণ করুন এবং অ্যাপয়েন্টমেন্টের দিন সাথে নিয়ে আসুন</div>
           </div>
 
           <div class="popup-buttons" id="apptSubButtons"></div>
@@ -498,6 +500,13 @@
     }
     return null;
   }
+
+  function sanitizeFileName(name) {
+  return (name || 'patient')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '-');
+}
 
   function getNextDateByDay(targetDay) {
     const daysMap = {
@@ -769,6 +778,35 @@
       }
     }
 
+    function checkAvailableDays() {
+  if (!daySelect || !serialRanges) return;
+  const dayOptions = daySelect.querySelectorAll('option');
+  dayOptions.forEach((option) => {
+    const dayValue = option.value;
+    if (!dayValue) return;
+
+    const hasNewTimes =
+      serialRanges[dayValue] &&
+      serialRanges[dayValue].new &&
+      Object.keys(serialRanges[dayValue].new).length > 0;
+
+    const hasOldTimes =
+      serialRanges[dayValue] &&
+      serialRanges[dayValue].old &&
+      Object.keys(serialRanges[dayValue].old).length > 0;
+
+    if (!hasNewTimes && !hasOldTimes) {
+      option.disabled = true;
+      if (!option.textContent.includes('(বন্ধ)')) {
+        option.textContent += ' (বন্ধ)';
+      }
+    } else {
+      option.disabled = false;
+      option.textContent = option.textContent.replace(' (বন্ধ)', '');
+    }
+  });
+}
+
     function checkDayAvailability() {
       const day = daySelect.value;
       timeSelect.disabled = true;
@@ -792,11 +830,12 @@
       });
 
       dbInstance.collection('settings').doc('serialRanges').onSnapshot((doc) => {
-        if (doc.exists) {
-          serialRanges = doc.data();
-          checkDayAvailability();
-        }
-      });
+  if (doc.exists) {
+    serialRanges = doc.data();
+    checkDayAvailability();
+    checkAvailableDays();
+  }
+});
 
       if (typeof window.RealTimeGridSystem === 'function') {
         gridSystem = new window.RealTimeGridSystem({
@@ -849,7 +888,8 @@
       if (!currentAppointmentData || typeof window.html2canvas === 'undefined') return;
       const canvas = await window.html2canvas(document.getElementById('apptConfirmationSlip'), { scale: 3, backgroundColor: '#ffffff' });
       const a = document.createElement('a');
-      a.download = `appointment-serial-${currentAppointmentData.serial}.png`;
+      const safeName = sanitizeFileName(currentAppointmentData.name);
+a.download = `${safeName}-serial-${currentAppointmentData.serial}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
       setTimeout(() => {
@@ -867,7 +907,8 @@
       const w = pdf.internal.pageSize.getWidth();
       const h = (canvas.height * w) / canvas.width;
       pdf.addImage(imgData, 'PNG', 0, 0, w, h);
-      pdf.save(`appointment-serial-${currentAppointmentData.serial}.pdf`);
+      const safeName = sanitizeFileName(currentAppointmentData.name);
+pdf.save(`${safeName}-serial-${currentAppointmentData.serial}.pdf`);
       setTimeout(() => {
         document.getElementById('apptSubPopup').classList.remove('active');
         resetModalForm();

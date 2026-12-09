@@ -317,7 +317,14 @@
     }
   }
 
-  // ==================== অফ-স্ক্রিন স্লিপ তৈরি ও সরাসরি ডাউনলোড ====================
+  function sanitizeFileName(name) {
+    return (name || 'patient')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '')
+      .replace(/\s+/g, '-');
+  }
+
+// ==================== অফ-স্ক্রিন স্লিপ তৈরি ও সরাসরি ডাউনলোড ====================
   async function generateSlipCanvas(app) {
     await ensureDownloadLibs();
     const dateInfo = getDateForAppointment(app.day, app.timestamp);
@@ -357,8 +364,8 @@
           <span style="font-weight:600;">সময়:</span><span>${app.time}</span>
         </div>
       </div>
-      <div style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; padding:10px; border-radius:8px; font-size:20px; font-weight:700; margin:10px 0;">
-        #${app.serial}
+      <div style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; padding:12px; border-radius:8px; font-size:20px; font-weight:700; text-align:center; margin:10px 0;">
+         <span style="display:inline-block; position:relative; top:-6px; line-height:1;">#${app.serial}</span>
       </div>
       <div style="border-top:1px solid #e5e7eb; padding-top:8px; color:#6b7280; font-size:10px; line-height:1.3;">
         তারিখ ও সময়: ${dateTimeStr} | এই স্লিপটি সংরক্ষণ করুন এবং অ্যাপয়েন্টমেন্টের দিন সাথে নিয়ে আসুন
@@ -377,8 +384,9 @@
       btnEl.disabled = true;
       btnEl.textContent = '⏳ তৈরি হচ্ছে...';
       const canvas = await generateSlipCanvas(app);
+      const safeName = sanitizeFileName(app.name);
       const link = document.createElement('a');
-      link.download = `appointment-serial-${app.serial}.png`;
+      link.download = `${safeName}-serial-${app.serial}.png`;
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
@@ -403,7 +411,8 @@
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`appointment-serial-${app.serial}.pdf`);
+      const safeName = sanitizeFileName(app.name);
+      pdf.save(`${safeName}-serial-${app.serial}.pdf`);
     } catch (e) {
       console.error('PDF download error:', e);
       alert('PDF ডাউনলোড করতে সমস্যা হয়েছে।');
