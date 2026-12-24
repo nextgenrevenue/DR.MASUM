@@ -754,6 +754,8 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
       if (userData.password === passwordInput) {
         sessionStorage.setItem('adminLoggedIn', 'true');
         sessionStorage.setItem('loggedInUser', userData.username || phoneInput);
+        sessionStorage.setItem('userPhone', phoneInput);
+        sessionStorage.setItem('userName', userData.name || phoneInput);
         sessionStorage.setItem('userRole', userData.role || 'user');
         sessionStorage.setItem('loginTime', String(Date.now()));
         sessionStorage.setItem('adminName', userData.name || phoneInput);

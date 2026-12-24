@@ -730,50 +730,102 @@
       }
     },
     
-    // ===== প্রোফাইল আপডেট (নম্বর লকড + DOB + Base64 Avatar) =====
+// ===== প্রোফাইল আপডেট (নম্বর পরিবর্তনযোগ্য + DOB + age + address + Base64 Avatar) =====
     updateProfile(nameOrPayload, phoneIgnored, ageIgnored, genderIgnored) {
       return new Promise((resolve, reject) => {
-        const userPhone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser');
-        if (!userPhone) {
+        const normalizePhone = (raw) => {
+          if (!raw) return '';
+          const bn = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+          let digits = String(raw).trim().replace(/[০-৯]/g, (c) => bn[c]).replace(/\D/g, '');
+          if (digits.startsWith('880')) digits = digits.slice(3);
+          if (digits.length === 10) digits = '0' + digits;
+          return /^01[3-9]\d{8}$/.test(digits) ? digits : String(raw).trim();
+        };
+
+        const sessionPhone = normalizePhone(
+          sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser') || ''
+        );
+
+        const isObj = typeof nameOrPayload === 'object' && nameOrPayload !== null;
+        const rawPhone = isObj && nameOrPayload.phone
+          ? nameOrPayload.phone
+          : (phoneIgnored || sessionPhone);
+        const phone = normalizePhone(rawPhone);
+
+        if (!phone) {
           reject(new Error('ইউজার খুঁজে পাওয়া যায়নি'));
           return;
         }
 
-        const isObj = typeof nameOrPayload === 'object' && nameOrPayload !== null;
-        const name = isObj ? (nameOrPayload.name || '') : (nameOrPayload || '');
-        const dob = isObj ? (nameOrPayload.dob || '') : '';
+        const name = isObj ? String(nameOrPayload.name || '').trim() : String(nameOrPayload || '').trim();
+        const dob = isObj ? String(nameOrPayload.dob || '').trim() : '';
         const gender = isObj ? (nameOrPayload.gender || 'Male') : (genderIgnored || 'Male');
-        const avatarBase64 = isObj ? (nameOrPayload.avatarBase64 || '') : (sessionStorage.getItem('userAvatarBase64') || '');
+        const address = isObj ? String(nameOrPayload.address || '').trim() : '';
+        const avatarBase64 = isObj
+          ? (nameOrPayload.avatarBase64 || '')
+          : (sessionStorage.getItem('userAvatarBase64') || '');
 
         const updatePayload = {
           name: name,
+          phone: phone,
           dob: dob,
           gender: gender,
+          address: address,
           avatarBase64: avatarBase64,
           updatedAt: new Date()
         };
 
-        if (typeof db !== 'undefined' && db) {
-          db.collection('users').doc(userPhone).update(updatePayload)
-          .then(() => {
-            sessionStorage.setItem('userName', name);
-            if (avatarBase64) sessionStorage.setItem('userAvatarBase64', avatarBase64);
-            else sessionStorage.removeItem('userAvatarBase64');
-            const nameEl = document.getElementById('sidebarName');
-            if (nameEl) nameEl.textContent = name;
-            this.renderSidebarAvatar(avatarBase64);
-            resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে!' });
-          })
-          .catch(reject);
-        } else {
-          localStorage.setItem('userProfile', JSON.stringify({ phone: userPhone, ...updatePayload }));
+        // পুরনো DB-এর মতো age ফিল্ডে সংখ্যা (অথবা পজিশনাল fallback) নিরাপদে বসানো
+        const rawAge = isObj ? nameOrPayload.age : ageIgnored;
+        if (typeof rawAge === 'number' && !Number.isNaN(rawAge)) {
+          updatePayload.age = rawAge;
+        } else if (typeof rawAge === 'string' && rawAge.trim() !== '' && !Number.isNaN(Number(rawAge))) {
+          updatePayload.age = Number(rawAge);
+        }
+
+        if (isObj) {
+          if (typeof nameOrPayload.ageDetail !== 'undefined') {
+            updatePayload.ageDetail = nameOrPayload.ageDetail;
+          }
+          if (typeof nameOrPayload.ageText !== 'undefined') {
+            updatePayload.ageText = nameOrPayload.ageText;
+          }
+        }
+
+        const applyLocalState = () => {
           sessionStorage.setItem('userName', name);
+          sessionStorage.setItem('userPhone', phone);
+          sessionStorage.setItem('loggedInUser', phone);
+
           if (avatarBase64) sessionStorage.setItem('userAvatarBase64', avatarBase64);
           else sessionStorage.removeItem('userAvatarBase64');
+
           const nameEl = document.getElementById('sidebarName');
           if (nameEl) nameEl.textContent = name;
+
+          const phoneEl = document.getElementById('sidebarPhone');
+          if (phoneEl) phoneEl.innerHTML = `<i class="fas fa-phone-alt"></i> ${phone}`;
+
           this.renderSidebarAvatar(avatarBase64);
-          resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে (লোকাল)!' });
+        };
+
+        const firestoreDb = (typeof db !== 'undefined' && db)
+          ? db
+          : ((typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length)
+              ? firebase.firestore()
+              : null);
+
+        if (firestoreDb) {
+          firestoreDb.collection('users').doc(phone).set(updatePayload, { merge: true })
+            .then(() => {
+              applyLocalState();
+              resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে!' });
+            })
+            .catch(reject);
+        } else {
+          localStorage.setItem('userProfile', JSON.stringify({ phone: phone, ...updatePayload }));
+          applyLocalState();
+          resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে!' });
         }
       });
     },
