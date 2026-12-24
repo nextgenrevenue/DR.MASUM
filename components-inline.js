@@ -129,7 +129,6 @@
     
      sidebar: `
       <nav class="admin-sidebar" id="sidebar">
-        <!-- ===== PROFILE SECTION (FIXED) ===== -->
         <div class="sidebar-profile-wrapper">
           <div class="sidebar-profile">
             <div class="avatar" id="sidebarAvatar">
@@ -157,14 +156,10 @@
           </div>
         </div>
         
-        <!-- ===== MENU ITEMS (SCROLLABLE) ===== -->
         <div class="sidebar-menu-wrapper">
-          <ul class="sidebar-menu" id="sidebarMenu">
-            <!-- JS দিয়ে জেনারেট হবে -->
-          </ul>
+          <ul class="sidebar-menu" id="sidebarMenu"></ul>
         </div>
         
-        <!-- ===== FOOTER ===== -->
         <div class="sidebar-footer">
           <button class="logout-btn" id="sidebarLogoutBtn">
             <i class="fas fa-sign-out-alt"></i> লগআউট
@@ -176,7 +171,6 @@
       </nav>
       
       <style>
-        /* ===== SIDEBAR MAIN ===== */
         .admin-sidebar {
           width: 280px;
           background: linear-gradient(180deg, #ffffff, #f8fafc);
@@ -184,7 +178,7 @@
           height: calc(100dvh - 64px);
           position: sticky;
           top: 64px;
-          overflow: hidden; /* পুরো সাইডবারের স্ক্রল বন্ধ */
+          overflow: hidden;
           display: flex;
           flex-direction: column;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -192,32 +186,19 @@
           box-shadow: 2px 0 12px rgba(0,0,0,0.04);
         }
         
-        /* ===== PROFILE WRAPPER (FIXED) ===== */
         .sidebar-profile-wrapper {
-          flex-shrink: 0; /* প্রোফাইল সঙ্কুচিত হবে না */
+          flex-shrink: 0;
           background: linear-gradient(135deg, #f8fafc, #f1f5f9);
           border-bottom: 1px solid #e2e8f0;
           position: relative;
           z-index: 2;
         }
         
-        /* ===== PROFILE SECTION ===== */
         .sidebar-profile {
           padding: 20px 20px 16px;
           text-align: center;
           position: relative;
           overflow: hidden;
-        }
-        
-        .sidebar-profile::before {
-          content: '';
-          position: absolute;
-          top: -50%;
-          right: -50%;
-          width: 100%;
-          height: 100%;
-          background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
-          pointer-events: none;
         }
         
         .sidebar-profile .avatar {
@@ -241,6 +222,14 @@
         .sidebar-profile .avatar:hover {
           transform: scale(1.05);
           box-shadow: 0 6px 30px rgba(59,130,246,0.5);
+        }
+
+        .sidebar-profile .avatar img.avatar-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 50%;
+          display: block;
         }
         
         .sidebar-profile .avatar .edit-badge {
@@ -266,7 +255,6 @@
           transform: scale(1.2) rotate(45deg);
           background: linear-gradient(135deg, #3b82f6, #4f46e5);
           color: white;
-          box-shadow: 0 4px 16px rgba(59,130,246,0.4);
         }
         
         .sidebar-profile h3 {
@@ -274,12 +262,7 @@
           font-weight: 700;
           color: #0f172a;
           margin: 0;
-          transition: color 0.3s;
           cursor: pointer;
-        }
-        
-        .sidebar-profile h3:hover {
-          color: #3b82f6;
         }
         
         .sidebar-profile p {
@@ -313,19 +296,11 @@
           border-radius: 10px;
           box-shadow: 0 2px 8px rgba(0,0,0,0.04);
           border: 1px solid #f1f5f9;
-          transition: all 0.3s ease;
-        }
-        
-        .sidebar-profile .stats .stat-item:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-          border-color: #3b82f6;
         }
         
         .sidebar-profile .stats .stat-item .label {
           font-size: 9px;
           color: #94a3b8;
-          font-weight: 500;
         }
         
         .sidebar-profile .stats .stat-item .value {
@@ -335,42 +310,19 @@
           margin-top: 2px;
         }
         
-        /* ===== MENU WRAPPER (SCROLLABLE) ===== */
         .sidebar-menu-wrapper {
           flex: 1;
           overflow-y: auto;
           overflow-x: hidden;
-          padding: 0;
-          position: relative;
         }
         
-        .sidebar-menu-wrapper::-webkit-scrollbar {
-          width: 4px;
-        }
-        
-        .sidebar-menu-wrapper::-webkit-scrollbar-track {
-          background: #f1f5f9;
-        }
-        
-        .sidebar-menu-wrapper::-webkit-scrollbar-thumb {
-          background: #cbd5e1;
-          border-radius: 10px;
-        }
-        
-        .sidebar-menu-wrapper::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
-        }
-        
-        /* ===== MENU ===== */
         .sidebar-menu {
           list-style: none;
           padding: 8px 12px 12px;
           margin: 0;
         }
         
-        .sidebar-menu li {
-          margin-bottom: 2px;
-        }
+        .sidebar-menu li { margin-bottom: 2px; }
         
         .sidebar-menu a {
           display: flex;
@@ -382,58 +334,14 @@
           text-decoration: none;
           font-size: 13px;
           font-weight: 500;
-          transition: all 0.25s ease;
-          position: relative;
         }
         
-        .sidebar-menu a::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 50%;
-          transform: translateY(-50%) scaleX(0);
-          width: 3px;
-          height: 60%;
-          background: linear-gradient(180deg, #3b82f6, #4f46e5);
-          border-radius: 0 4px 4px 0;
-          transition: transform 0.3s ease;
-        }
-        
-        .sidebar-menu a:hover::before,
-        .sidebar-menu a.active::before {
-          transform: translateY(-50%) scaleX(1);
-        }
-        
-        .sidebar-menu a:hover {
-          background: #f1f5f9;
-          color: #0f172a;
-          transform: translateX(4px);
-        }
-        
-        .sidebar-menu a.active {
-          background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+          background: #eff6ff;
           color: #2563eb;
-          font-weight: 600;
-          box-shadow: 0 2px 8px rgba(59,130,246,0.1);
         }
         
-        .sidebar-menu a i {
-          width: 20px;
-          text-align: center;
-          font-size: 15px;
-          transition: transform 0.3s;
-        }
-        
-        .sidebar-menu a:hover i {
-          transform: scale(1.15);
-        }
-        
-        /* ===== DROPDOWN ===== */
-        .nav-dropdown {
-          position: relative;
-        }
-        
-        .dropdown-toggle {
+        .nav-dropdown .dropdown-toggle {
           display: flex !important;
           align-items: center;
           gap: 14px;
@@ -442,48 +350,25 @@
           color: #475569;
           text-decoration: none;
           font-size: 13px;
-          font-weight: 500;
-          cursor: pointer;
-          transition: all 0.25s ease;
-        }
-        
-        .dropdown-toggle:hover {
-          background: #f1f5f9;
-          color: #0f172a;
-          transform: translateX(4px);
-        }
-        
-        .dropdown-toggle.active {
-          background: linear-gradient(135deg, #eff6ff, #dbeafe);
-          color: #2563eb;
-          font-weight: 600;
         }
         
         .dropdown-toggle .fa-chevron-down {
-          transition: transform 0.4s ease;
           margin-left: auto;
           font-size: 11px;
-          color: #94a3b8;
-        }
-        
-        .dropdown-toggle.open .fa-chevron-down {
-          transform: rotate(180deg);
         }
         
         .dropdown-menu {
           max-height: 0;
           overflow: hidden;
-          transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+          transition: max-height 0.4s ease, opacity 0.3s ease;
           opacity: 0;
           padding-left: 12px;
           list-style: none;
-          margin: 0;
         }
         
         .dropdown-menu.open {
           max-height: 250px;
           opacity: 1;
-          margin-top: 4px;
         }
         
         .dropdown-menu .dropdown-item {
@@ -495,28 +380,8 @@
           color: #64748b;
           text-decoration: none;
           font-size: 12px;
-          font-weight: 500;
-          transition: all 0.2s ease;
         }
         
-        .dropdown-menu .dropdown-item:hover {
-          background: #f1f5f9;
-          color: #0f172a;
-          transform: translateX(4px);
-        }
-        
-        .dropdown-menu .dropdown-item.active {
-          background: #eff6ff;
-          color: #2563eb;
-        }
-        
-        .dropdown-menu .dropdown-item i {
-          width: 18px;
-          text-align: center;
-          font-size: 13px;
-        }
-        
-        /* ===== FOOTER ===== */
         .sidebar-footer {
           flex-shrink: 0;
           padding: 12px 20px 14px;
@@ -529,26 +394,14 @@
           padding: 10px;
           border: none;
           border-radius: 10px;
-          background: linear-gradient(135deg, #fef2f2, #fee2e2);
+          background: #fee2e2;
           color: #dc2626;
           font-weight: 600;
-          font-size: 13px;
           cursor: pointer;
-          transition: all 0.3s ease;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 10px;
-        }
-        
-        .sidebar-footer .logout-btn:hover {
-          background: linear-gradient(135deg, #fecaca, #fca5a5);
-          transform: scale(1.02);
-          box-shadow: 0 4px 16px rgba(220,38,38,0.2);
-        }
-        
-        .sidebar-footer .logout-btn:active {
-          transform: scale(0.97);
         }
         
         .sidebar-footer .version {
@@ -556,40 +409,18 @@
           font-size: 10px;
           color: #94a3b8;
           margin-top: 10px;
-          letter-spacing: 0.3px;
         }
         
-        /* ===== MOBILE ===== */
         @media (max-width: 768px) {
           .admin-sidebar {
             position: fixed;
             top: 56px;
             left: -100%;
             height: calc(100dvh - 56px);
-            box-shadow: 4px 0 30px rgba(0,0,0,0.15);
             width: 290px;
-            border-radius: 0 16px 16px 0;
-            transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: left 0.35s ease;
           }
-          
-          .admin-sidebar.mobile-open {
-            left: 0;
-          }
-          
-          .sidebar-profile .stats .stat-item .value {
-            font-size: 14px;
-          }
-          
-          .sidebar-profile .avatar {
-            width: 64px;
-            height: 64px;
-            font-size: 30px;
-          }
-          
-          .sidebar-profile h3 {
-            font-size: 15px;
-          }
-          
+          .admin-sidebar.mobile-open { left: 0; }
           .mobile-menu-overlay {
             display: none;
             position: fixed;
@@ -599,23 +430,13 @@
             bottom: 0;
             background: rgba(0,0,0,0.5);
             z-index: 99;
-            backdrop-filter: blur(2px);
-            animation: fadeIn 0.3s ease;
           }
-          
-          .mobile-menu-overlay.active {
-            display: block;
-          }
-          
-          @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-          }
+          .mobile-menu-overlay.active { display: block; }
         }
       </style>
     `,
     
-footer: `
+    footer: `
       <footer class="admin-footer">
         <p class="footer-copy">© ${new Date().toLocaleDateString('bn-BD', { year: 'numeric', timeZone: 'Asia/Dhaka' })} ডাঃ মোঃ ওয়াহিদুজ্জামান মাসুম • সর্বস্বত্ব সংরক্ষিত</p>
       </footer>
@@ -626,18 +447,12 @@ footer: `
           text-align: center;
           padding: 16px;
           font-size: 13px;
-          border-top: 1px solid rgba(255,255,255,0.05);
         }
-        .admin-footer .footer-copy {
-          margin: 0;
-          font-size: 12px;
-          color: #cbd5e1;
-        }
+        .admin-footer .footer-copy { margin: 0; font-size: 12px; color: #cbd5e1; }
       </style>
     `
   };
   
-  // ==================== MENU CONFIG ====================
   const MENU_CONFIG = {
     user: [
       { id: 'userdashboard', icon: 'fa-tachometer-alt', label: 'ড্যাশবোর্ড', page: 'userdashboard' },
@@ -693,41 +508,19 @@ footer: `
     ]
   };
   
-  // ==================== COMPONENT LOADER ====================
   const ComponentLoader = {
-    profileData: {
-      name: '',
-      phone: '',
-      role: 'user',
-      total: 0,
-      pending: 0
-    },
-    
-    // ===== রেন্ডার =====
     render(componentName, containerId, options = {}) {
       const container = document.getElementById(containerId);
-      if (!container) {
-        console.error(`Container #${containerId} not found`);
-        return false;
-      }
-      
-      if (!templates[componentName]) {
-        console.error(`Component "${componentName}" not found`);
-        return false;
-      }
-      
+      if (!container || !templates[componentName]) return false;
       container.innerHTML = templates[componentName];
-      
       if (options.title && componentName === 'header') {
         const titleEl = document.getElementById('pageTitle');
         if (titleEl) titleEl.textContent = options.title;
       }
-      
       this.initialize(componentName);
       return true;
     },
     
-    // ===== ইনিশিয়ালাইজ =====
     initialize(componentName) {
       switch(componentName) {
         case 'header':
@@ -743,262 +536,182 @@ footer: `
       }
     },
     
-    // ===== HEADER =====
     initHeader() {
       const mobileBtn = document.getElementById('mobileMenuBtn');
-      if (mobileBtn) {
-        mobileBtn.addEventListener('click', () => this.toggleSidebar());
-      }
+      if (mobileBtn) mobileBtn.addEventListener('click', () => this.toggleSidebar());
       const bellBtn = document.getElementById('headerNotifBellBtn');
-      if (bellBtn) {
-        bellBtn.addEventListener('click', () => {
-          this.navigateTo('appointment-pending');
-        });
-      }
+      if (bellBtn) bellBtn.addEventListener('click', () => this.navigateTo('appointment-pending'));
       this.createMobileOverlay();
       this.initPendingRequestsBadge();
     },
     
-    // ===== SIDEBAR =====
-initSidebar() {
+    initSidebar() {
       const currentPage = this.getCurrentPage();
-      const links = document.querySelectorAll('.sidebar-link');
-      
-      links.forEach(link => {
-        link.classList.remove('active');
-        const page = link.getAttribute('data-page');
-        if (page === currentPage) {
-          link.classList.add('active');
-        }
-        
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-page') === currentPage);
         link.addEventListener('click', (e) => {
           e.preventDefault();
-          const page = link.getAttribute('data-page'); 
-          if (page) {
-            window.location.href = `${page}`;
-          }
-          if (window.innerWidth <= 768) {
-            ComponentLoader.toggleSidebar(false);
-          }
+          const page = link.getAttribute('data-page');
+          if (page) window.location.href = page;
+          if (window.innerWidth <= 768) ComponentLoader.toggleSidebar(false);
         });
       });
+    },
 
-      const dropdownItems = document.querySelectorAll('.dropdown-item');
-      dropdownItems.forEach(item => {
-        item.classList.remove('active');
-        const page = item.getAttribute('data-page');
-        if (page === currentPage) {
-          item.classList.add('active');
-          
-          const parentDropdown = item.closest('.nav-dropdown');
-          if (parentDropdown) {
-            const toggle = parentDropdown.querySelector('.dropdown-toggle');
-            const menu = parentDropdown.querySelector('.dropdown-menu');
-            if (toggle) toggle.classList.add('active', 'open');
-            if (menu) menu.classList.add('open');
-          }
-        }
-      });
+    // ===== অ্যাভাটার রেন্ডার হেল্পার =====
+    renderSidebarAvatar(base64) {
+      const avatarEl = document.getElementById('sidebarAvatar');
+      if (!avatarEl) return;
+
+      const editBadgeHtml = `
+        <span class="edit-badge" id="editProfileBtn" title="প্রোফাইল এডিট">
+          <i class="fas fa-pen"></i>
+        </span>
+      `;
+
+      if (base64) {
+        avatarEl.innerHTML = `<img src="${base64}" alt="Avatar" class="avatar-img">${editBadgeHtml}`;
+      } else {
+        avatarEl.innerHTML = `<i class="fas fa-user-circle"></i>${editBadgeHtml}`;
+      }
+
+      const editBtn = document.getElementById('editProfileBtn');
+      if (editBtn) {
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.navigateTo('profile');
+        });
+      }
     },
     
-// ===== প্রোফাইল =====
-initProfile() {
-  const phone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser') || '01XXXXXXXXX';
-  const role = sessionStorage.getItem('userRole') || 'user';
-  
-  // 🔥 প্রথমে sessionStorage থেকে নাম নেওয়ার চেষ্টা
-  let name = sessionStorage.getItem('userName');
-  
-  // 🔥 যদি নাম না থাকে, Firebase থেকে লোড করুন
-  if (!name && phone && phone !== '01XXXXXXXXX') {
-    this.loadNameFromFirebase(phone);
-    name = 'লোড হচ্ছে...'; // লোড হওয়া পর্যন্ত দেখাবে
-  }
-  
-  // 🔥 যদি কিছুই না থাকে, ডিফল্ট
-  if (!name) name = 'রোগী';
-  
-  document.getElementById('sidebarPhone').innerHTML = `<i class="fas fa-phone-alt"></i> ${phone}`;
-  document.getElementById('sidebarName').textContent = name;
-  
-  // রোল অনুযায়ী ব্যাজ
-  const badge = document.getElementById('sidebarBadge');
-  const roleColors = {
-    user: { bg: '#dcfce7', color: '#15803d', label: '👤 ইউজার' },
-    admin: { bg: '#dbeafe', color: '#2563eb', label: '🛡️ অ্যাডমিন' },
-    owner: { bg: '#fef3c7', color: '#d97706', label: '👑 ওনার' }
-  };
-  const r = roleColors[role] || roleColors.user;
-  badge.style.background = r.bg;
-  badge.style.color = r.color;
-  badge.innerHTML = `<i class="fas fa-user-check"></i> ${r.label}`;
-  
-  // স্ট্যাট ফাংশন
-  window.updateSidebarStats = function(total, pending) {
-    document.getElementById('sideTotal').textContent = total || 0;
-    document.getElementById('sidePending').textContent = pending || 0;
-  };
-  
-  // তারিখ
-  const now = new Date();
-  document.getElementById('sideDate').textContent = now.toLocaleDateString('bn-BD', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
-  
-  // এডিট বাটন - প্রোফাইল আপডেট পেজে নিয়ে যাবে
-  const editBtn = document.getElementById('editProfileBtn');
-  if (editBtn) {
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.navigateTo('profile');
-    });
-  }
-  
-  // এভাটার ক্লিক
-  const avatar = document.getElementById('sidebarAvatar');
-  if (avatar) {
-    avatar.addEventListener('click', () => {
-      this.navigateTo('profile');
-    });
-  }
-  
-  // নাম ক্লিক
-  document.getElementById('sidebarName').addEventListener('click', () => {
-    this.navigateTo('profile');
-  });
-},
-
-// 🔥 Firebase থেকে নাম লোড করার ফাংশন (যোগ করতে হবে)
-async loadNameFromFirebase(phone) {
-  try {
-    // Firebase চেক করুন
-    if (typeof db === 'undefined' || !db) {
-      console.warn('Firebase initialized নয়');
-      return;
-    }
-    
-    const doc = await db.collection('users').doc(phone).get();
-    if (doc.exists) {
-      const data = doc.data();
-      const name = data.name || 'ইউজার';
+    initProfile() {
+      const phone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser') || '01XXXXXXXXX';
+      const role = sessionStorage.getItem('userRole') || 'user';
+      let name = sessionStorage.getItem('userName');
       
-      // sessionStorage-এ সেভ করুন
-      sessionStorage.setItem('userName', name);
-      
-      // সাইডবার আপডেট করুন
-      const nameEl = document.getElementById('sidebarName');
-      if (nameEl) {
-        nameEl.textContent = name;
+      if (!name && phone && phone !== '01XXXXXXXXX') {
+        this.loadNameFromFirebase(phone);
+        name = 'লোড হচ্ছে...';
+      } else if (phone && phone !== '01XXXXXXXXX') {
+        this.loadNameFromFirebase(phone);
       }
+      if (!name) name = 'রোগী';
       
-      console.log('✅ নাম লোড হয়েছে:', name);
-    } else {
-      console.warn('⚠️ ইউজার ডকুমেন্ট পাওয়া যায়নি:', phone);
-    }
-  } catch (error) {
-    console.error('❌ Firebase থেকে নাম লোড করতে সমস্যা:', error);
-  }
-},
+      document.getElementById('sidebarPhone').innerHTML = `<i class="fas fa-phone-alt"></i> ${phone}`;
+      document.getElementById('sidebarName').textContent = name;
+      
+      const badge = document.getElementById('sidebarBadge');
+      const roleColors = {
+        user: { bg: '#dcfce7', color: '#15803d', label: '👤 ইউজার' },
+        admin: { bg: '#dbeafe', color: '#2563eb', label: '🛡️ অ্যাডমিন' },
+        owner: { bg: '#fef3c7', color: '#d97706', label: '👑 ওনার' }
+      };
+      const r = roleColors[role] || roleColors.user;
+      badge.style.background = r.bg;
+      badge.style.color = r.color;
+      badge.innerHTML = `<i class="fas fa-user-check"></i> ${r.label}`;
+      
+      window.updateSidebarStats = function(total, pending) {
+        document.getElementById('sideTotal').textContent = total || 0;
+        document.getElementById('sidePending').textContent = pending || 0;
+      };
+      
+      document.getElementById('sideDate').textContent = new Date().toLocaleDateString('bn-BD', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const cachedAvatar = sessionStorage.getItem('userAvatarBase64') || '';
+      this.renderSidebarAvatar(cachedAvatar);
+      
+      const avatar = document.getElementById('sidebarAvatar');
+      if (avatar) avatar.addEventListener('click', () => this.navigateTo('profile'));
+      document.getElementById('sidebarName').addEventListener('click', () => this.navigateTo('profile'));
+    },
     
-    // ===== রোল-বেসড মেনু লোড =====
+    async loadNameFromFirebase(phone) {
+      try {
+        if (typeof db === 'undefined' || !db) return;
+        const doc = await db.collection('users').doc(phone).get();
+        if (doc.exists) {
+          const data = doc.data();
+          const name = data.name || 'ইউজার';
+          sessionStorage.setItem('userName', name);
+          const nameEl = document.getElementById('sidebarName');
+          if (nameEl) nameEl.textContent = name;
+
+          const avatarBase64 = data.avatarBase64 || '';
+          if (avatarBase64) {
+            sessionStorage.setItem('userAvatarBase64', avatarBase64);
+          } else {
+            sessionStorage.removeItem('userAvatarBase64');
+          }
+          this.renderSidebarAvatar(avatarBase64);
+        }
+      } catch (error) {
+        console.error('Firebase profile load error:', error);
+      }
+    },
+    
     loadUserRole() {
       const role = sessionStorage.getItem('userRole') || 'user';
       const menuContainer = document.getElementById('sidebarMenu');
       if (!menuContainer) return;
-      
       const menus = MENU_CONFIG[role] || MENU_CONFIG.user;
       let html = '';
-      
-menus.forEach(item => {
+      menus.forEach(item => {
         if (item.isDropdown) {
           const subItems = item.subItems || [
             { icon: 'fa-id-card', label: 'প্রোফাইল আপডেট', page: 'profile' },
             { icon: 'fa-key', label: 'পাসওয়ার্ড পরিবর্তন', page: 'change-password' }
           ];
-
           const subHtml = subItems.map(sub => `
-            <li>
-              <a href="#" data-page="${sub.page}" class="dropdown-item">
-                <i class="fas ${sub.icon}"></i> ${sub.label}
-              </a>
-            </li>
+            <li><a href="#" data-page="${sub.page}" class="dropdown-item"><i class="fas ${sub.icon}"></i> ${sub.label}</a></li>
           `).join('');
-
           html += `
             <li class="nav-dropdown">
               <a href="#" class="dropdown-toggle" data-dropdown="${item.id}">
-                <i class="fas ${item.icon}"></i> ${item.label}
-                <i class="fas fa-chevron-down"></i>
+                <i class="fas ${item.icon}"></i> ${item.label} <i class="fas fa-chevron-down"></i>
               </a>
-              <ul class="dropdown-menu">
-                ${subHtml}
-              </ul>
+              <ul class="dropdown-menu">${subHtml}</ul>
             </li>
           `;
         } else {
-          html += `
-            <li>
-              <a href="#" class="sidebar-link" data-page="${item.page}">
-                <i class="fas ${item.icon}"></i> ${item.label}
-              </a>
-            </li>
-          `;
+          html += `<li><a href="#" class="sidebar-link" data-page="${item.page}"><i class="fas ${item.icon}"></i> ${item.label}</a></li>`;
         }
       });
-      
       menuContainer.innerHTML = html;
-      
-      // ড্রপডাউন রি-ইনিশিয়ালাইজ
       this.initDropdown();
       this.initSidebar();
     },
     
-    // ===== ড্রপডাউন =====
-initDropdown() {
-      const dropdowns = document.querySelectorAll('.nav-dropdown');
-
-      dropdowns.forEach(dropdown => {
+    initDropdown() {
+      document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
         const toggle = dropdown.querySelector('.dropdown-toggle');
         const menu = dropdown.querySelector('.dropdown-menu');
         if (!toggle || !menu) return;
-
         const newToggle = toggle.cloneNode(true);
         toggle.parentNode.replaceChild(newToggle, toggle);
-
         newToggle.addEventListener('click', function(e) {
           e.preventDefault();
-          e.stopPropagation();
           this.classList.toggle('open');
           menu.classList.toggle('open');
         });
-
-        const items = menu.querySelectorAll('.dropdown-item');
-        items.forEach(item => {
+        menu.querySelectorAll('.dropdown-item').forEach(item => {
           item.addEventListener('click', function(e) {
             e.preventDefault();
             const page = item.getAttribute('data-page');
-            if (window.innerWidth <= 768) {
-              ComponentLoader.toggleSidebar(false);
-            }
-            if (page) {
-              window.location.href = `${page}`;
-            }
-            newToggle.classList.remove('open');
-            menu.classList.remove('open');
+            if (window.innerWidth <= 768) ComponentLoader.toggleSidebar(false);
+            if (page) window.location.href = page;
           });
         });
       });
     },
     
-    // ===== লগআউট =====
     initLogout() {
       const logoutBtn = document.getElementById('sidebarLogoutBtn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', this.handleLogout);
-      }
+      if (logoutBtn) logoutBtn.addEventListener('click', this.handleLogout);
     },
     
-    // ===== হ্যান্ডেল লগআউট =====
     handleLogout() {
       if (typeof Swal !== 'undefined') {
         Swal.fire({
@@ -1006,8 +719,6 @@ initDropdown() {
           text: 'আপনি কি নিশ্চিত যে লগআউট করতে চান?',
           icon: 'question',
           showCancelButton: true,
-          confirmButtonColor: '#dc2626',
-          cancelButtonColor: '#64748b',
           confirmButtonText: '✅ হ্যাঁ, লগআউট',
           cancelButtonText: '❌ বাতিল'
         }).then((result) => {
@@ -1016,185 +727,89 @@ initDropdown() {
             window.location.href = 'login.html';
           }
         });
-      } else {
-        if (confirm('আপনি কি লগআউট করতে চান?')) {
-          sessionStorage.clear();
-          window.location.href = 'login.html';
-        }
       }
     },
     
-    // ===== প্রোফাইল আপডেট ফাংশন =====
-    updateProfile(name, phone, age, gender) {
+    // ===== প্রোফাইল আপডেট (নম্বর লকড + DOB + Base64 Avatar) =====
+    updateProfile(nameOrPayload, phoneIgnored, ageIgnored, genderIgnored) {
       return new Promise((resolve, reject) => {
         const userPhone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser');
         if (!userPhone) {
           reject(new Error('ইউজার খুঁজে পাওয়া যায়নি'));
           return;
         }
-        
-        // Firebase ডেটাবেস আপডেট
+
+        const isObj = typeof nameOrPayload === 'object' && nameOrPayload !== null;
+        const name = isObj ? (nameOrPayload.name || '') : (nameOrPayload || '');
+        const dob = isObj ? (nameOrPayload.dob || '') : '';
+        const gender = isObj ? (nameOrPayload.gender || 'Male') : (genderIgnored || 'Male');
+        const avatarBase64 = isObj ? (nameOrPayload.avatarBase64 || '') : (sessionStorage.getItem('userAvatarBase64') || '');
+
+        const updatePayload = {
+          name: name,
+          dob: dob,
+          gender: gender,
+          avatarBase64: avatarBase64,
+          updatedAt: new Date()
+        };
+
         if (typeof db !== 'undefined' && db) {
-          db.collection('users').doc(userPhone).update({
-            name: name,
-            age: age || '',
-            gender: gender || 'Male',
-            updatedAt: new Date()
-          })
+          db.collection('users').doc(userPhone).update(updatePayload)
           .then(() => {
-            // সেশন আপডেট
             sessionStorage.setItem('userName', name);
-            // সাইডবার আপডেট
-            document.getElementById('sidebarName').textContent = name;
+            if (avatarBase64) sessionStorage.setItem('userAvatarBase64', avatarBase64);
+            else sessionStorage.removeItem('userAvatarBase64');
+            const nameEl = document.getElementById('sidebarName');
+            if (nameEl) nameEl.textContent = name;
+            this.renderSidebarAvatar(avatarBase64);
             resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে!' });
           })
-          .catch((error) => {
-            reject(error);
-          });
+          .catch(reject);
         } else {
-          // Firebase না থাকলে লোকাল স্টোরেজে সেভ
-          localStorage.setItem('userProfile', JSON.stringify({ name, phone, age, gender }));
+          localStorage.setItem('userProfile', JSON.stringify({ phone: userPhone, ...updatePayload }));
           sessionStorage.setItem('userName', name);
-          document.getElementById('sidebarName').textContent = name;
+          if (avatarBase64) sessionStorage.setItem('userAvatarBase64', avatarBase64);
+          else sessionStorage.removeItem('userAvatarBase64');
+          const nameEl = document.getElementById('sidebarName');
+          if (nameEl) nameEl.textContent = name;
+          this.renderSidebarAvatar(avatarBase64);
           resolve({ success: true, message: 'প্রোফাইল আপডেট করা হয়েছে (লোকাল)!' });
         }
       });
     },
     
-    // ===== পাসওয়ার্ড পরিবর্তন ফাংশন =====
-    changePassword(currentPassword, newPassword) {
-      return new Promise((resolve, reject) => {
-        const userPhone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser');
-        if (!userPhone) {
-          reject(new Error('ইউজার খুঁজে পাওয়া যায়নি'));
-          return;
-        }
-        
-        if (newPassword.length < 6) {
-          reject(new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'));
-          return;
-        }
-        
-        if (typeof db !== 'undefined' && db) {
-          // প্রথমে বর্তমান পাসওয়ার্ড চেক
-          db.collection('users').doc(userPhone).get()
-            .then((doc) => {
-              if (!doc.exists) {
-                throw new Error('ইউজার খুঁজে পাওয়া যায়নি');
-              }
-              const userData = doc.data();
-              if (userData.password !== currentPassword) {
-                throw new Error('বর্তমান পাসওয়ার্ড ভুল');
-              }
-              // পাসওয়ার্ড আপডেট
-              return db.collection('users').doc(userPhone).update({
-                password: newPassword,
-                passwordUpdatedAt: new Date()
-              });
-            })
-            .then(() => {
-              resolve({ success: true, message: 'পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!' });
-            })
-            .catch((error) => {
-              reject(error);
-            });
-        } else {
-          // Firebase না থাকলে লোকাল স্টোরেজে সেভ
-          const stored = localStorage.getItem('userPassword');
-          if (stored && stored !== currentPassword) {
-            reject(new Error('বর্তমান পাসওয়ার্ড ভুল'));
-            return;
-          }
-          localStorage.setItem('userPassword', newPassword);
-          resolve({ success: true, message: 'পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে (লোকাল)!' });
-        }
-      });
-    },
-    
-    // ===== টগল সাইডবার =====
     toggleSidebar(show = null) {
       const sidebar = document.getElementById('sidebar');
       const overlay = document.querySelector('.mobile-menu-overlay');
-      
       if (!sidebar || window.innerWidth > 768) return;
-      
-      if (show === null) {
-        sidebar.classList.toggle('mobile-open');
-        if (overlay) overlay.classList.toggle('active');
-        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
-      } else {
-        if (show) {
-          sidebar.classList.add('mobile-open');
-          if (overlay) overlay.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        } else {
-          sidebar.classList.remove('mobile-open');
-          if (overlay) overlay.classList.remove('active');
-          document.body.style.overflow = '';
-        }
-      }
-      
-      const btn = document.getElementById('mobileMenuBtn');
-      if (btn) {
-        btn.innerHTML = sidebar.classList.contains('mobile-open') ? 
-          '<i class="fas fa-times"></i>' : 
-          '<i class="fas fa-bars"></i>';
-      }
+      const shouldOpen = show === null ? !sidebar.classList.contains('mobile-open') : show;
+      sidebar.classList.toggle('mobile-open', shouldOpen);
+      if (overlay) overlay.classList.toggle('active', shouldOpen);
+      document.body.style.overflow = shouldOpen ? 'hidden' : '';
     },
     
-    // ===== মোবাইল ওভারলে =====
     createMobileOverlay() {
       if (document.querySelector('.mobile-menu-overlay')) return;
-      
       const overlay = document.createElement('div');
       overlay.className = 'mobile-menu-overlay';
       overlay.addEventListener('click', () => this.toggleSidebar(false));
       document.body.appendChild(overlay);
     },
     
-    // ===== নেভিগেট =====
     navigateTo(page) {
-      if (window.innerWidth <= 768) {
-        this.toggleSidebar(false);
-      }
-      window.location.href = `${page}`;
+      if (window.innerWidth <= 768) this.toggleSidebar(false);
+      window.location.href = page;
     },
     
- // ===== কারেন্ট পেজ =====
-   getCurrentPage() {
-     let path = window.location.pathname.toLowerCase().replace('.html', '');
-     if (path.endsWith('/')) {
-       path = path.slice(0, -1);
-     }
-     
-     const currentPageName = path.split("/").pop();
-     
-     const pages = ['dashboard', 'userdashboard', 'my-serials', 'book-serial', 'request-token' , 'appointment-pending', 'profile', 'change-password',
-                    'tokenmanagement', 'settings', 'allserial', 'management','admin-chat', 'admincontrol', 'reports','notice', 'marquee', 'queue'];
-     
-     if (pages.includes(currentPageName)) {
-       return currentPageName;
-     }
-
-     return 'dashboard';
-   },
-    
-    // ===== রোল লেবেল =====
-    getRoleLabel(role) {
-      const labels = {
-        user: '👤 ইউজার',
-        admin: '🛡️ অ্যাডমিন',
-        owner: '👑 ওনার'
-      };
-      return labels[role] || '👤 ইউজার';
+    getCurrentPage() {
+      const path = window.location.pathname.toLowerCase().replace('.html', '').replace(/\/$/, '');
+      return path.split('/').pop() || 'dashboard';
     },
     
-    // ===== সব কম্পোনেন্ট লোড =====
     loadAllComponents(pageTitle = 'ড্যাশবোর্ড') {
       this.render('header', 'header-container', { title: pageTitle });
       this.render('sidebar', 'sidebar-container');
       this.render('footer', 'footer-container');
-      
       setTimeout(() => {
         this.initProfile();
         this.loadUserRole();
@@ -1202,147 +817,15 @@ initDropdown() {
         this.initLogout();
         this.initPendingRequestsBadge();
       }, 100);
-      
-      // রেসপনসিভ
-      window.addEventListener('resize', () => {
-        if (window.innerWidth > 768) {
-          const sidebar = document.getElementById('sidebar');
-          const overlay = document.querySelector('.mobile-menu-overlay');
-          if (sidebar) sidebar.classList.remove('mobile-open');
-          if (overlay) overlay.classList.remove('active');
-          document.body.style.overflow = '';
-        }
-      });
-      
-      window.addEventListener('orientationchange', () => {
-        setTimeout(() => {
-          if (window.innerWidth > 768) {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.querySelector('.mobile-menu-overlay');
-            if (sidebar) sidebar.classList.remove('mobile-open');
-            if (overlay) overlay.classList.remove('active');
-            document.body.style.overflow = '';
-          }
-        }, 300);
-      });
-      
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') this.toggleSidebar(false);
-      });
     }
   };
 
-// ==================== REALTIME SIDEBAR STATS ====================
-ComponentLoader.initGlobalSidebarStats = function() {
-  let userPhone = sessionStorage.getItem('userPhone') || sessionStorage.getItem('loggedInUser');
-  if (!userPhone) return;
-
-  const sideTotalEl = document.getElementById('sideTotal');
-  const sidePendingEl = document.getElementById('sidePending');
-  if (!sideTotalEl || !sidePendingEl) return;
-
-  if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
-    const db = firebase.firestore();
-    
-    // ✅ archiveDb রেফারেন্স নেওয়া
-    let archiveDb = null;
-    try {
-      const archiveApp = firebase.apps.find(app => app.name === "archiveApp");
-      if (archiveApp) {
-        archiveDb = archiveApp.firestore();
-      }
-    } catch(e) {
-      console.warn('Archive DB not available:', e);
-    }
-
-    let totalCount = 0;
-    let pendingCount = 0;
-
-    // 🔥 উভয় DB থেকে ডাটা ট্র্যাক করার ফাংশন
-    function processSnapshot(querySnapshot, source) {
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        const appointmentPhone = data.phone ? data.phone.toString().trim() : '';
-        const adminPhone = data.adminPhone ? data.adminPhone.toString().trim() : '';
-        const statusText = data.status ? data.status.toString().trim().toLowerCase() : '';
-
-        if (appointmentPhone === userPhone || adminPhone === userPhone) {
-          totalCount++;
-          
-          // pending চেক
-          const isPending = statusText === 'pending' || statusText === 'পেন্ডিং';
-          const tokenGiven = data.tokenGiven === true || data.tokenStatus === 'given';
-          const isVisited = data.status === 'visited';
-          
-          // expired চেক
-          let isExpired = false;
-          const appointmentDate = data.appointmentDate || data.date;
-          if (appointmentDate) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const appDate = new Date(appointmentDate);
-            appDate.setHours(0, 0, 0, 0);
-            if (appDate < today) isExpired = true;
-          }
-
-          // ✅ pending কাউন্ট: pending স্ট্যাটাস, token দেওয়া হয়নি, visited নয়, expired নয়
-          if (isPending && !tokenGiven && !isVisited && !isExpired) {
-            pendingCount++;
-          }
-        }
-      });
-    }
-
-    // 🔥 primary DB লিসেনার
-    db.collection('appointments')
-      .onSnapshot((querySnapshot) => {
-        // রিসেট
-        totalCount = 0;
-        pendingCount = 0;
-        
-        // প্রাইমারি প্রসেস
-        processSnapshot(querySnapshot, 'primary');
-        
-        // আর্কাইভ প্রসেস (যদি থাকে)
-        if (archiveDb) {
-          archiveDb.collection('archived_appointments')
-            .get()
-            .then((archiveSnap) => {
-              processSnapshot(archiveSnap, 'archive');
-              updateUI(totalCount, pendingCount);
-            })
-            .catch((err) => {
-              console.warn('Archive fetch error:', err);
-              updateUI(totalCount, pendingCount);
-            });
-        } else {
-          updateUI(totalCount, pendingCount);
-        }
-      }, (error) => {
-        console.error("Sidebar stats error: ", error);
-      });
-  }
-};
-
-// UI আপডেট ফাংশন
-function updateUI(total, pending) {
-  const sideTotalEl = document.getElementById('sideTotal');
-  const sidePendingEl = document.getElementById('sidePending');
-  if (sideTotalEl) sideTotalEl.textContent = total;
-  if (sidePendingEl) sidePendingEl.textContent = pending;
-}
-
-  // ==================== REALTIME HEADER BELL BADGE ====================
   ComponentLoader.initPendingRequestsBadge = function() {
     const role = sessionStorage.getItem('userRole') || 'user';
     if (role !== 'admin' && role !== 'owner') return;
     if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
-
     const db = firebase.firestore();
-    if (typeof this._unsubscribePendingBell === 'function') {
-      this._unsubscribePendingBell();
-    }
-
+    if (typeof this._unsubscribePendingBell === 'function') this._unsubscribePendingBell();
     this._unsubscribePendingBell = db.collection('pendingRequests')
       .where('status', '==', 'pending')
       .onSnapshot((snap) => {
@@ -1351,20 +834,14 @@ function updateUI(total, pending) {
         const count = snap.size || 0;
         badgeEl.textContent = count;
         badgeEl.classList.toggle('has-items', count > 0);
-      }, (err) => {
-        console.warn('Pending bell badge listener error:', err);
       });
   };
   
-  // ==================== GLOBAL ====================
   window.ComponentLoader = ComponentLoader;
   
-  // ==================== AUTO LOAD ====================
   document.addEventListener('DOMContentLoaded', function() {
     if (document.body.hasAttribute('data-auto-load-components')) {
-      const pageTitle = document.title || 'ড্যাশবোর্ড';
-      ComponentLoader.loadAllComponents(pageTitle);
+      ComponentLoader.loadAllComponents(document.title || 'ড্যাশবোর্ড');
     }
   });
-  
 })();
